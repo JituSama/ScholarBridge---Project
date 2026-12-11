@@ -1,0 +1,26 @@
+<div class="overlay" id="auth-overlay" role="dialog" aria-labelledby="auth-title">
+  <div class="modal">
+    <h2 id="auth-title">Sign in</h2>
+    <p>Your research library is private to your account.</p>
+    <div class="fld"><label for="auth-name">Name</label><input id="auth-name" type="text" autocomplete="name" /></div>
+    <div class="fld"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" /></div>
+    <div class="fld"><label for="auth-password">Password (8+ characters)</label><input id="auth-password" type="password" autocomplete="current-password" /></div>
+    <div class="err-txt" id="auth-error"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="auth-cancel">Cancel</button>
+      <button class="srch-btn" type="button" id="auth-register" style="height:37px;padding:0 14px;box-shadow:none">Create account</button>
+      <button class="srch-btn" type="button" id="auth-login" style="height:37px;padding:0 14px;box-shadow:none">Sign in</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="confirm-overlay" role="dialog">
+  <div class="modal">
+    <h2 id="confirm-title">Confirm</h2>
+    <p id="confirm-msg">Are you sure?</p>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="confirm-cancel">Cancel</button>
+      <button class="danger-btn" type="button" id="confirm-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>

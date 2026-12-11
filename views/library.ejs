@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+
+<main class="pg" id="main">
+  <header class="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <a href="/search">Research Library</a>
+      <span>&rsaquo;</span>
+      <span class="cur">Saved Papers</span>
+    </nav>
+    <h1 class="pg-title">Personal Research Library</h1>
+    <p class="pg-sub">Save papers from search, organize them into collections, and move or remove items. Your library is private to your account.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Collections">
+      <div class="sb-hdr">
+        <span class="sb-title">Collections</span>
+      </div>
+      <button class="col-item on" type="button" id="col-all" data-id="">
+        <span>All saved</span><span class="cnt" id="col-all-count">0</span>
+      </button>
+      <div class="col-list" id="col-list"></div>
+      <div class="col-actions">
+        <button class="ghost-btn" type="button" id="col-new">New collection</button>
+        <button class="ghost-btn" type="button" id="col-rename">Rename</button>
+        <button class="danger-btn" type="button" id="col-delete">Delete</button>
+      </div>
+    </aside>
+
+    <section aria-label="Saved papers">
+      <div class="lib-toolbar">
+        <div class="res-meta">
+          <div class="res-count" id="lib-count"><strong>0</strong> saved papers</div>
+          <div class="res-qry" id="lib-sub">Sign in to load your library.</div>
+        </div>
+        <a class="srch-btn" href="/search" style="height:37px;padding:0 16px;text-decoration:none">Search papers</a>
+      </div>
+      <div id="sk-list" style="display:none;flex-direction:column;gap:13px">
+        <div class="sk-card"><div class="sk-h sk"></div><div class="sk-b sk"></div></div>
+      </div>
+      <div class="papers" id="papers"></div>
+      <div class="no-res" id="no-res" role="status">
+        <div class="nr-ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></div>
+        <h3 class="nr-title">No saved papers yet</h3>
+        <p class="nr-desc">Search academic papers and use the bookmark button to add them to this collection.</p>
+        <a class="nr-btn" href="/search">Go to Search</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-l">ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project</div>
+  <div class="foot-r">Academic data powered by <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a></div>
+</footer>
+
+<div class="overlay" id="col-overlay">
+  <div class="modal">
+    <h2 id="col-modal-title">New collection</h2>
+    <div class="fld"><label for="col-name">Name</label><input id="col-name" type="text" maxlength="80" /></div>
+    <div class="err-txt" id="col-error"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="col-cancel">Cancel</button>
+      <button class="srch-btn" type="button" id="col-save" style="height:37px;padding:0 14px;box-shadow:none">Save</button>
+    </div>
+  </div>
+</div>
+
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/library.js"></script>
+</body>
+</html>

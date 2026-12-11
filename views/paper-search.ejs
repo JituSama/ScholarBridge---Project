@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <meta name="description" content="Search and discover academic research papers by topic, title, or keywords. ScholarBridge helps university students explore scholarly literature powered by OpenAlex." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+ 
+<main class="pg" id="main">
+  <header class="pg-hdr" id="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <span class="cur">Research Library</span>
+    </nav>
+    <h1 class="pg-title">Search Academic Papers</h1>
+    <p class="pg-sub">Discover peer-reviewed research by searching topics, paper titles, or keywords. Browse millions of scholarly works from journals and conferences worldwide, powered by OpenAlex.</p>
+  </header>
+ 
+  <section class="srch-hero" id="srch-hero" aria-label="Search papers">
+    <div class="srch-label">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Academic Paper Search
+    </div>
+    <div class="srch-row">
+      <div class="srch-inp-wrap">
+        <span class="srch-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+        <input type="text" class="srch-inp" id="srch-inp" placeholder="Search by paper title, topic, or keywords..." value="machine learning healthcare" autocomplete="off" spellcheck="false" aria-label="Search academic papers" />
+        <button class="srch-clr" id="srch-clr" title="Clear" aria-label="Clear search">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <button class="srch-btn" id="srch-btn" aria-label="Search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Search
+      </button>
+    </div>
+    <div class="srch-hints">
+      <span class="hint-lbl">Try:</span>
+      <button class="chip" type="button" data-q="deep learning NLP">Deep learning NLP</button>
+      <button class="chip" type="button" data-q="climate change models">Climate change models</button>
+      <button class="chip" type="button" data-q="CRISPR gene editing">CRISPR gene editing</button>
+      <button class="chip" type="button" data-q="transformer neural networks">Transformer networks</button>
+      <button class="chip" type="button" data-q="quantum computing algorithms">Quantum computing</button>
+    </div>
+  </section>
+ 
+  <div class="layout" id="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Filters">
+      <div class="sb-hdr">
+        <span class="sb-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Filters
+        </span>
+        <button class="sb-clr" id="sb-clr-all" type="button" title="Remove every filter">Clear all</button>
+      </div>
+ 
+      <div class="fgrp">
+        <div class="fgrp-lbl">Publication Year <button type="button" id="ry-btn">Reset</button></div>
+        <div class="yr-row">
+          <input type="number" class="yr-inp" id="yr-from" value="2019" min="1900" max="2026" placeholder="From" aria-label="Year from" />
+          <span class="yr-sep">&ndash;</span>
+          <input type="number" class="yr-inp" id="yr-to" value="2026" min="1900" max="2026" placeholder="To" aria-label="Year to" />
+        </div>
+      </div>
+      <hr class="f-div" />
+ 
+      <div class="fgrp">
+        <div class="fgrp-lbl">Open Access</div>
+        <div class="f-checks">
+          <label class="f-check"><input type="checkbox" id="f-oa" checked aria-label="Open access only" /><span class="fc-lbl">Open Access Only</span></label>
+          <label class="f-check"><input type="checkbox" id="f-pdf" aria-label="Has PDF" /><span class="fc-lbl">Has Full Text PDF</span></label>
+        </div>
+      </div>
+      <hr class="f-div" />
+ 
+      <div class="fgrp">
+        <div class="fgrp-lbl">Publication Type</div>
+        <div class="f-checks">
+          <label class="f-check"><input type="checkbox" id="f-jrnl" checked aria-label="Journal" /><span class="fc-lbl">Journal Article</span></label>
+          <label class="f-check"><input type="checkbox" id="f-conf" checked aria-label="Conference" /><span class="fc-lbl">Conference Paper</span></label>
+          <label class="f-check"><input type="checkbox" id="f-rev" aria-label="Review" /><span class="fc-lbl">Review</span></label>
+          <label class="f-check"><input type="checkbox" id="f-pre" aria-label="Preprint" /><span class="fc-lbl">Preprint</span></label>
+        </div>
+      </div>
+      <hr class="f-div" />
+ 
+      <div class="fgrp">
+        <div class="fgrp-lbl">Minimum Citations</div>
+        <select class="f-sel" id="f-cit" aria-label="Min citations">
+          <option value="">Any</option>
+          <option value="1">1+</option>
+          <option value="10">10+</option>
+          <option value="50" selected>50+</option>
+          <option value="100">100+</option>
+          <option value="500">500+</option>
+        </select>
+      </div>
+      <hr class="f-div" />
+ 
+      <div class="fgrp">
+        <div class="fgrp-lbl">Language</div>
+        <select class="f-sel" id="f-lang" aria-label="Language">
+          <option value="">All Languages</option>
+          <option value="en" selected>English</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="zh">Chinese</option>
+        </select>
+      </div>
+ 
+      <div class="f-actions">
+        <button class="f-apply" id="f-apply" type="button">Apply Filters</button>
+        <button class="f-reset" id="f-reset" type="button" title="Restore the default filters">Reset</button>
+      </div>
+    </aside>
+ 
+    <section id="results" aria-label="Results">
+      <div class="act-filters" id="act-filters"></div>
+ 
+      <div class="res-hdr" id="res-hdr">
+        <div class="res-meta">
+          <div class="res-count" id="res-count">Search to find papers</div>
+          <div class="res-qry" id="res-qry">Results are loaded from OpenAlex through the ScholarBridge API.</div>
+        </div>
+        <div class="sort-row">
+          <span class="sort-lbl">Sort:</span>
+          <select class="sort-sel" id="sort-sel" aria-label="Sort">
+            <option value="relevance" selected>Relevance</option>
+            <option value="cited">Most Cited</option>
+            <option value="recent">Most Recent</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+          <div class="v-toggle" role="group" aria-label="View mode">
+            <button class="vb on" id="vb-list" type="button" title="List view" aria-pressed="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+            <button class="vb" id="vb-grid" type="button" title="Grid view" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></button>
+          </div>
+        </div>
+      </div>
+ 
+      <div id="sk-list" style="display:none;flex-direction:column;gap:13px">
+        <div class="sk-card"><div class="sk-line sk" style="width:50%"></div><div class="sk-h sk"></div><div class="sk-s sk"></div><div class="sk-b sk"></div></div>
+        <div class="sk-card"><div class="sk-line sk" style="width:40%"></div><div class="sk-h sk" style="width:78%"></div><div class="sk-s sk" style="width:45%"></div><div class="sk-b sk"></div></div>
+        <div class="sk-card"><div class="sk-line sk" style="width:55%"></div><div class="sk-h sk" style="width:65%"></div><div class="sk-s sk" style="width:55%"></div><div class="sk-b sk"></div></div>
+      </div>
+ 
+      <div class="papers" id="papers"></div>
+ 
+      <div class="no-res" id="no-res" role="status">
+        <div class="nr-ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div>
+        <h3 class="nr-title">No papers found</h3>
+        <p class="nr-desc">We couldn't find papers matching your search.<br>Try different keywords, broaden your filters, or check for typos.</p>
+        <button class="nr-btn" id="rst-btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.28"/></svg>Clear Search &amp; Filters</button>
+      </div>
+ 
+      <div class="pg-wrap" id="pgn" style="display:none"></div>
+    </section>
+  </div>
+</main>
+ 
+<footer class="foot" id="foot">
+  <div class="foot-l">
+    <div class="logo-mk" style="width:24px;height:24px;border-radius:6px">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    </div>
+    ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project
+  </div>
+  <div class="foot-r">
+    Academic data powered by <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a>
+  </div>
+</footer>
+ 
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/paper-search.js"></script>
+</body>
+</html>
+ 

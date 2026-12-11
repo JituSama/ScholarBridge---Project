@@ -1,0 +1,32 @@
+{
+  "name": "express-mvc-boilerplate",
+  "version": "1.0.0",
+  "description": "A minimal Express MVC boilerplate with EJS and MongoDB.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "seed": "node scripts/seed.js",
+    "verify:api": "node scripts/verify-module1.js",
+    "test": "node --test tests/openalex.test.js tests/library-rules.test.js tests/live-openalex.test.js tests/auth.test.js"
+  },
+  "keywords": [
+    "express",
+    "mvc",
+    "ejs",
+    "mongoose"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^7.10.0",
+    "mongoose": "^8.9.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
