@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+
+<main class="pg" id="main" style="max-width:920px" data-portfolio-id="<%= portfolioId %>">
+  <header class="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <a href="/people">Portfolios</a>
+      <span>&rsaquo;</span>
+      <span class="cur" id="pv-crumb">Portfolio</span>
+    </nav>
+  </header>
+
+  <div class="no-res" id="pv-msg" role="status">
+    <h3 class="nr-title" id="pv-msg-title">Sign in to view portfolios</h3>
+    <p class="nr-desc" id="pv-msg-desc">Portfolios are visible to signed-in students and supervisors.</p>
+    <a class="nr-btn" href="/people">Browse portfolios</a>
+  </div>
+
+  <div id="pv-body" hidden></div>
+</main>
+
+<footer class="foot">
+  <div class="foot-l">ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project</div>
+</footer>
+
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/portfolio-render.js"></script>
+<script src="/js/portfolio-view.js"></script>
+</body>
+</html>

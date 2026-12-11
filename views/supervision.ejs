@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+
+<main class="pg" id="main">
+  <header class="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <a href="/supervisors">Supervisors</a>
+      <span>&rsaquo;</span>
+      <span class="cur">Supervision Requests</span>
+    </nav>
+    <h1 class="pg-title">Supervision Requests</h1>
+    <p class="pg-sub" id="req-lead">Requests you have sent and the supervisor's decision.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Filter by status">
+      <div class="sb-hdr"><span class="sb-title">Status</span></div>
+      <div class="col-list" id="status-list">
+        <button class="col-item on" type="button" data-status=""><span>All</span><span class="cnt" data-count="all">0</span></button>
+        <button class="col-item" type="button" data-status="pending"><span>Pending</span><span class="cnt" data-count="pending">0</span></button>
+        <button class="col-item" type="button" data-status="accepted"><span>Accepted</span><span class="cnt" data-count="accepted">0</span></button>
+        <button class="col-item" type="button" data-status="rejected"><span>Rejected</span><span class="cnt" data-count="rejected">0</span></button>
+        <button class="col-item" type="button" data-status="withdrawn"><span>Withdrawn</span><span class="cnt" data-count="withdrawn">0</span></button>
+      </div>
+      <div class="col-actions" id="sup-actions" hidden>
+        <a class="ghost-btn" href="/supervisor-profile" style="display:inline-flex;align-items:center">Edit my supervisor profile</a>
+      </div>
+    </aside>
+
+    <section aria-label="Supervision requests">
+      <div class="lib-toolbar">
+        <div class="res-meta">
+          <div class="res-count" id="req-count"><strong>0</strong> requests</div>
+          <div class="res-qry" id="req-sub">Sign in to see your requests.</div>
+        </div>
+        <a class="srch-btn" id="find-btn" href="/supervisors" style="height:37px;padding:0 16px;text-decoration:none">Find a supervisor</a>
+      </div>
+      <div class="papers" id="req-list"></div>
+      <div class="no-res" id="req-none" role="status">
+        <div class="nr-ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></div>
+        <h3 class="nr-title">No requests here</h3>
+        <p class="nr-desc" id="req-none-desc">Find a supervisor whose research areas match yours and send a request.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-l">ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project</div>
+</footer>
+
+<div class="overlay" id="decide-overlay" role="dialog" aria-labelledby="decide-title">
+  <div class="modal">
+    <h2 id="decide-title">Reply to request</h2>
+    <p id="decide-sub"></p>
+    <div class="fld"><label for="decide-note">Note to the student (optional)</label><textarea id="decide-note" rows="4" maxlength="1000" placeholder="e.g. Next steps, or why this is not a good fit"></textarea></div>
+    <div class="err-txt" id="decide-error" role="alert"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="decide-cancel">Back</button>
+      <button class="srch-btn" type="button" id="decide-ok" style="height:37px;padding:0 14px;box-shadow:none">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/supervision.js"></script>
+</body>
+</html>

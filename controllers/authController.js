@@ -24,7 +24,7 @@ function signToken(user) {
   return jwt.sign(
     {
       userId: String(user._id),
-      role: user.role === "admin" ? "admin" : "user"
+      role: ["admin", "supervisor"].includes(user.role) ? user.role : "user"
     },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
@@ -36,12 +36,16 @@ function publicUser(user) {
     id: user._id,
     name: user.name,
     email: user.email,
-    role: user.role === "admin" ? "admin" : "user"
+    role: ["admin", "supervisor"].includes(user.role) ? user.role : "user"
   };
 }
 
-function registrationFields({ name, email, passwordHash }) {
-  return { name, email, passwordHash, role: "user" };
+// Sign-up offers two account types: student ("user") and supervisor (a professor).
+// Anything else, including "admin", becomes a student account.
+const SIGNUP_ROLES = ["user", "supervisor"];
+
+function registrationFields({ name, email, passwordHash, role }) {
+  return { name, email, passwordHash, role: SIGNUP_ROLES.includes(role) ? role : "user" };
 }
 
 async function ensureDefaultCollection(userId) {
@@ -72,8 +76,12 @@ async function register(req, res, next) {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const user = await User.create(registrationFields({ name, email, passwordHash }));
+    const user = await User.create(registrationFields({ name, email, passwordHash, role: String(req.body.role || "user") }));
     await ensureDefaultCollection(user._id);
+    if (user.role === "supervisor") {
+      // Lazy require: supervisorController is only needed for supervisor sign-ups.
+      await require("./supervisorController").ensureProfile(user._id);
+    }
 
     res.status(201).json({
       success: true,

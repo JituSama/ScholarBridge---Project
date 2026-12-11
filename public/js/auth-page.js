@@ -2,7 +2,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function nextUrl() {
   const next = new URLSearchParams(window.location.search).get("next");
-  if (next === "/library" || next === "/search") {
+  if (SB_NEXT_PAGES.includes(next)) {
     return next;
   }
   return "/search";
@@ -105,6 +105,7 @@ document.getElementById("register-form")?.addEventListener("submit", async (even
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const confirm = document.getElementById("confirm").value;
+  const role = form.querySelector('input[name="role"]:checked')?.value || "user";
   if (!name || !email || !password || !confirm) {
     showError("Name, email, and password are required.");
     return;
@@ -130,10 +131,11 @@ document.getElementById("register-form")?.addEventListener("submit", async (even
   try {
     const data = await SB.api("/api/auth/register", {
       method: "POST",
-      body: JSON.stringify({ name, email, password })
+      body: JSON.stringify({ name, email, password, role })
     });
     SB.setSession(data.token, data.user);
-    window.location.assign(nextUrl());
+    // New supervisors fill in their profile first so students can find them.
+    window.location.assign(role === "supervisor" ? "/supervisor-profile" : nextUrl());
   } catch (error) {
     setLoading(form, false);
     showError(error.message || "Could not create the account.");

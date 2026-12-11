@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+
+<main class="pg" id="main" style="max-width:920px">
+  <header class="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <span class="cur">My Portfolio</span>
+    </nav>
+    <h1 class="pg-title">My Research Portfolio</h1>
+    <p class="pg-sub">Your reusable research profile. Supervisors see it when you ask for supervision, and you can share it when you apply to research teams.</p>
+  </header>
+
+  <div class="no-res" id="pf-signin" role="status">
+    <h3 class="nr-title">Sign in to build your portfolio</h3>
+    <p class="nr-desc">Add your research interests, skills, publications, projects, and experience.</p>
+  </div>
+  <div class="no-res" id="pf-noacct" role="status">
+    <h3 class="nr-title">No portfolio for this account</h3>
+    <p class="nr-desc">Portfolios are for student and supervisor accounts.</p>
+    <a class="nr-btn" href="/people">Browse portfolios</a>
+  </div>
+
+  <div id="pf-editor" hidden>
+    <div class="res-hdr" style="margin-top:0">
+      <div class="res-meta"><div class="res-qry" id="pf-updated"></div></div>
+      <div class="plnks">
+        <a class="ghost-btn" id="pf-public" href="#" style="display:inline-flex;align-items:center">View as others see it</a>
+        <a class="ghost-btn" href="/people" style="display:inline-flex;align-items:center">Browse portfolios</a>
+      </div>
+    </div>
+
+    <form id="about-form" class="form-card" novalidate>
+      <h2>About you</h2>
+      <p class="pf-note" id="sup-note" hidden>Your research interests and bio are shared with your <a href="/supervisor-profile">supervisor profile</a>, where you also set your designation, department, and student limit.</p>
+      <div class="form-grid">
+        <div class="fld full"><label for="a-headline">Headline</label><input id="a-headline" maxlength="160" placeholder="e.g. Final-year CSE student interested in NLP for Bangla" /></div>
+        <div class="fld full"><label for="a-interests">Research interests (comma separated, up to 15)</label><input id="a-interests" maxlength="1000" placeholder="e.g. Natural Language Processing, Computer Vision" /></div>
+        <div class="fld full"><label for="a-skills">Skills (comma separated, up to 30)</label><input id="a-skills" maxlength="1300" placeholder="e.g. Python, PyTorch, Statistics, Academic writing" /></div>
+        <div class="fld full"><label for="a-bio">Short bio</label><textarea id="a-bio" rows="4" maxlength="1500" placeholder="Your background, goals, and what you want to research"></textarea></div>
+      </div>
+      <div class="err-txt" id="about-error" role="alert"></div>
+      <div class="modal-actions" style="justify-content:flex-start;margin-top:4px">
+        <button class="srch-btn" type="submit" id="about-save" style="height:38px;padding:0 18px">Save</button>
+      </div>
+    </form>
+
+    <div id="pf-sections"></div>
+  </div>
+</main>
+
+<div class="overlay" id="entry-overlay" role="dialog" aria-labelledby="entry-title">
+  <form class="modal wide" id="entry-form" novalidate>
+    <h2 id="entry-title">Add entry</h2>
+    <div class="form-grid" id="entry-fields"></div>
+    <div class="err-txt" id="entry-error" role="alert"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="entry-cancel">Cancel</button>
+      <button class="srch-btn" type="submit" id="entry-save" style="height:37px;padding:0 14px;box-shadow:none">Save</button>
+    </div>
+  </form>
+</div>
+
+<footer class="foot">
+  <div class="foot-l">ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project</div>
+</footer>
+
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/portfolio-render.js"></script>
+<script src="/js/portfolio.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 const express = require("express");
 const { showHome } = require("../controllers/homeController");
-const { showPaperSearch, showLibrary, showLogin, showRegister } = require("../controllers/pageController");
+const { showPaperSearch, showLibrary, showLogin, showRegister, ...supervisionPages } = require("../controllers/pageController");
 const userRoutes = require("./userRoutes");
 const authRoutes = require("./authRoutes");
 const paperRoutes = require("./paperRoutes");
@@ -19,5 +19,30 @@ router.use("/api/auth", authRoutes);
 router.use("/api/papers", paperRoutes);
 router.use("/api/library", libraryRoutes);
 router.use("/api/admin", adminRoutes);
+
+// Feature 7: supervisors and supervision requests
+const supervisorRoutes = require("./supervisorRoutes");
+const supervisionRoutes = require("./supervisionRoutes");
+
+router.get("/supervisors", supervisionPages.showSupervisors);
+router.get("/supervision", supervisionPages.showSupervision);
+router.get("/supervisor-profile", supervisionPages.showSupervisorProfile);
+router.get("/admin", supervisionPages.showAdmin);
+router.use("/api/supervisors", supervisorRoutes);
+router.use("/api/supervision-requests", supervisionRoutes);
+
+// Feature 3: research proposal submission
+const proposalRoutes = require("./proposalRoutes");
+
+router.get("/proposals", supervisionPages.showProposals);
+router.use("/api/proposals", proposalRoutes);
+
+// Feature 4: research portfolio (students and supervisors)
+const portfolioRoutes = require("./portfolioRoutes");
+
+router.get("/portfolio", supervisionPages.showMyPortfolio);
+router.get("/portfolio/:userId", supervisionPages.showPortfolio);
+router.get("/people", supervisionPages.showPeople);
+router.use("/api/portfolios", portfolioRoutes);
 
 module.exports = router;

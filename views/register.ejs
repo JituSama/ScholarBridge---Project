@@ -21,8 +21,13 @@
       <span class="logo-tx">Scholar<span>Bridge</span></span>
     </div>
     <h1 id="register-title">Create account</h1>
-    <p class="auth-lead">Registration creates a normal user account. Administrator access is assigned only by the seed procedure.</p>
+    <p class="auth-lead">Students search papers, build a library, and send proposals. Supervisors (professors) take on students and review their proposals.</p>
     <form id="register-form" novalidate>
+      <fieldset class="fld role-pick">
+        <legend>I am a</legend>
+        <label class="role-opt"><input type="radio" name="role" value="user" checked /> <span>Student</span></label>
+        <label class="role-opt"><input type="radio" name="role" value="supervisor" /> <span>Supervisor</span></label>
+      </fieldset>
       <div class="fld">
         <label for="name">Name</label>
         <input id="name" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required />

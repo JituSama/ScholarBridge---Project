@@ -62,7 +62,7 @@ const SB = {
     const btn = document.getElementById("auth-btn");
     const av = document.getElementById("av");
     if (label) {
-      label.textContent = user ? `${user.email}${user.role === "admin" ? " · admin" : ""}` : "";
+      label.textContent = user ? `${user.email}${user.role === "user" ? "" : ` · ${user.role}`}` : "";
     }
     if (btn) {
       btn.textContent = user ? "Sign out" : "Sign in";
@@ -79,7 +79,7 @@ const SB = {
 
   openAuth() {
     const path = window.location.pathname;
-    const next = path === "/library" || path === "/search" ? path : "/search";
+    const next = SB_NEXT_PAGES.includes(path) ? path : "/search";
     window.location.assign(`/login?next=${encodeURIComponent(next)}`);
   },
 
@@ -213,3 +213,61 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+// Pages the sign-in screen may send people back to.
+const SB_NEXT_PAGES = ["/library", "/search", "/supervisors", "/supervision", "/supervisor-profile", "/admin", "/proposals", "/portfolio", "/people"];
+
+// Feature 7 helpers: date formatting, fresh account role, and the navbar bell.
+Object.assign(SB, {
+  formatDate(iso) {
+    return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+  },
+
+  // Re-reads the account from the server so a changed role shows up without signing in again.
+  async refreshUser() {
+    if (!this.getToken()) {
+      return null;
+    }
+    try {
+      const data = await this.api("/api/auth/me");
+      localStorage.setItem(this.userKey, JSON.stringify(data.user));
+      this.refreshNav();
+      return data.user;
+    } catch (error) {
+      if (error.status === 401) {
+        this.clearSession();
+      }
+      return null;
+    }
+  },
+
+  async refreshBell() {
+    const dot = document.getElementById("notif-dot");
+    if (!dot || !this.getToken()) {
+      if (dot) dot.hidden = true;
+      return;
+    }
+    try {
+      const data = await this.api("/api/supervision-requests/summary");
+      const count = data.incomingPending;
+      dot.hidden = !count;
+      dot.textContent = count > 9 ? "9+" : String(count || "");
+      document.getElementById("notif-btn").title = count
+        ? `${count} supervision request${count === 1 ? "" : "s"} waiting`
+        : "Supervision requests";
+    } catch (_error) {
+      dot.hidden = true;
+    }
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("notif-btn")?.addEventListener("click", () => {
+    window.location.assign(SB.getToken() ? "/supervision" : "/login?next=%2Fsupervision");
+  });
+  SB.refreshBell();
+  if (SB.getUser()?.role === "admin" && !document.getElementById("nl-admin")) {
+    document.querySelector(".nav-links")?.insertAdjacentHTML("beforeend", '<li><a href="/admin" id="nl-admin">Admin</a></li>');
+  }
+});
+window.addEventListener("sb-auth-changed", () => SB.refreshBell());

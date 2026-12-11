@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+
+<main class="pg" id="main">
+  <header class="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <a href="/portfolio">My Portfolio</a>
+      <span>&rsaquo;</span>
+      <span class="cur">Browse Portfolios</span>
+    </nav>
+    <h1 class="pg-title">Browse Portfolios</h1>
+    <p class="pg-sub">Find students and supervisors by name, research interest, or skill, and open their research portfolio.</p>
+  </header>
+
+  <section class="srch-hero" aria-label="Search portfolios">
+    <form class="srch-row" id="ppl-form" role="search">
+      <div class="srch-inp-wrap">
+        <svg class="srch-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="srch-inp" id="ppl-q" type="search" maxlength="100" placeholder="Search by name, research interest, or skill" aria-label="Search portfolios" />
+      </div>
+      <button class="srch-btn" type="submit">Search</button>
+    </form>
+    <div class="srch-hints">
+      <span class="hint-lbl">Show:</span>
+      <div class="area-chips" id="role-chips">
+        <button class="chip on" type="button" data-role="">Everyone</button>
+        <button class="chip" type="button" data-role="student">Students</button>
+        <button class="chip" type="button" data-role="supervisor">Supervisors</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="res-hdr">
+    <div class="res-meta">
+      <div class="res-count" id="ppl-count"><strong>0</strong> people</div>
+      <div class="res-qry" id="ppl-sub">Sign in to browse portfolios.</div>
+    </div>
+    <a class="ghost-btn" href="/portfolio" style="display:inline-flex;align-items:center">My portfolio</a>
+  </div>
+
+  <div class="papers grid" id="ppl-list"></div>
+  <div class="no-res" id="ppl-none" role="status">
+    <h3 class="nr-title" id="ppl-none-title">No portfolios found</h3>
+    <p class="nr-desc" id="ppl-none-desc">Try another name, research interest, or skill. Results show up to 50 people.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-l">ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project</div>
+</footer>
+
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/people.js"></script>
+</body>
+</html>

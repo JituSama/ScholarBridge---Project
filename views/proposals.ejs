@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+
+<main class="pg" id="main">
+  <header class="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <span class="cur">Research Proposals</span>
+    </nav>
+    <h1 class="pg-title" id="prop-heading">My Proposals</h1>
+    <p class="pg-sub" id="prop-lead">Write a research proposal, send it to your supervisor, and follow its review.</p>
+  </header>
+
+  <div class="sb-banner" id="no-sup-banner" hidden>
+    You can write drafts now. To submit a proposal you need an accepted supervisor first.
+    <a href="/supervisors">Find a supervisor</a>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Filter by status">
+      <div class="sb-hdr"><span class="sb-title">Status</span></div>
+      <div class="col-list" id="status-list">
+        <button class="col-item on" type="button" data-status=""><span>All</span><span class="cnt" data-count="all">0</span></button>
+        <button class="col-item" type="button" data-status="draft" id="f-draft"><span>Draft</span><span class="cnt" data-count="draft">0</span></button>
+        <button class="col-item" type="button" data-status="submitted"><span>Submitted</span><span class="cnt" data-count="submitted">0</span></button>
+        <button class="col-item" type="button" data-status="revision_required"><span>Revision Required</span><span class="cnt" data-count="revision_required">0</span></button>
+        <button class="col-item" type="button" data-status="accepted"><span>Accepted</span><span class="cnt" data-count="accepted">0</span></button>
+        <button class="col-item" type="button" data-status="rejected"><span>Rejected</span><span class="cnt" data-count="rejected">0</span></button>
+      </div>
+    </aside>
+
+    <section aria-label="Research proposals">
+      <div class="lib-toolbar">
+        <div class="res-meta">
+          <div class="res-count" id="prop-count"><strong>0</strong> proposals</div>
+          <div class="res-qry" id="prop-sub">Sign in to see your proposals.</div>
+        </div>
+        <button class="srch-btn" id="new-btn" type="button" style="height:37px;padding:0 16px" hidden>New proposal</button>
+      </div>
+      <div class="papers" id="prop-list"></div>
+      <div class="no-res" id="prop-none" role="status">
+        <div class="nr-ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <h3 class="nr-title">No proposals here</h3>
+        <p class="nr-desc" id="prop-none-desc">Start a draft. You can save it and come back before you submit it.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-l">ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project</div>
+</footer>
+
+<div class="overlay" id="edit-overlay" role="dialog" aria-labelledby="edit-title">
+  <form class="modal wide" id="edit-form" novalidate>
+    <h2 id="edit-title">New proposal</h2>
+    <p id="edit-sub">Save a draft any time. Every section needs at least 30 characters before you submit.</p>
+    <div class="req-note" id="edit-feedback" hidden></div>
+    <div class="fld"><label for="e-title">Title</label><input id="e-title" maxlength="200" placeholder="e.g. Low-resource sentiment analysis for Bangla social media" /></div>
+    <div class="fld"><label for="e-researchProblem">Research problem</label><textarea id="e-researchProblem" rows="4" maxlength="5000" placeholder="What problem does your research address, and why does it matter?"></textarea></div>
+    <div class="fld"><label for="e-objectives">Objectives</label><textarea id="e-objectives" rows="4" maxlength="5000" placeholder="What do you aim to achieve? One objective per line works well."></textarea></div>
+    <div class="fld"><label for="e-methodology">Methodology</label><textarea id="e-methodology" rows="4" maxlength="5000" placeholder="How will you carry out the research: data, methods, tools, evaluation?"></textarea></div>
+    <div class="fld"><label for="e-expectedOutcome">Expected outcome</label><textarea id="e-expectedOutcome" rows="3" maxlength="5000" placeholder="What results or contributions do you expect?"></textarea></div>
+    <div class="err-txt" id="edit-error" role="alert"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="edit-cancel">Cancel</button>
+      <button class="ghost-btn" type="submit" id="edit-save">Save draft</button>
+      <button class="srch-btn" type="button" id="edit-submit" style="height:37px;padding:0 14px;box-shadow:none">Save and submit</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay" id="review-overlay" role="dialog" aria-labelledby="review-title">
+  <div class="modal">
+    <h2 id="review-title">Review proposal</h2>
+    <p id="review-sub"></p>
+    <div class="fld">
+      <label for="review-status">Decision</label>
+      <select id="review-status">
+        <option value="accepted">Accept</option>
+        <option value="revision_required">Request revision</option>
+        <option value="rejected">Reject</option>
+      </select>
+    </div>
+    <div class="fld"><label for="review-feedback">Feedback to the student</label><textarea id="review-feedback" rows="5" maxlength="2000" placeholder="Required when you request a revision or reject the proposal."></textarea></div>
+    <div class="err-txt" id="review-error" role="alert"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="review-cancel">Back</button>
+      <button class="srch-btn" type="button" id="review-ok" style="height:37px;padding:0 14px;box-shadow:none">Send decision</button>
+    </div>
+  </div>
+</div>
+
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/proposals.js"></script>
+</body>
+</html>

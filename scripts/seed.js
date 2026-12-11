@@ -6,13 +6,14 @@ const User = require("../models/User");
 const connectDB = require("../config/db");
 const { classifyMongoError, sanitizeErrorMessage } = connectDB;
 const { ensureDefaultCollection, validatePassword, EMAIL_PATTERN } = require("../controllers/authController");
+const { ensureProfile } = require("../controllers/supervisorController");
 
 function readAccount(prefix, role) {
   const name = String(process.env[`${prefix}_NAME`] || "").trim();
   const email = String(process.env[`${prefix}_EMAIL`] || "").trim().toLowerCase();
   const password = String(process.env[`${prefix}_PASSWORD`] || "");
   const missing = ["NAME", "EMAIL", "PASSWORD"].filter((field) => !String(process.env[`${prefix}_${field}`] || "").trim());
-  return { label: role === "admin" ? "Admin" : "User", role, name, email, password, missing: missing.map((field) => `${prefix}_${field}`) };
+  return { label: { admin: "Admin", supervisor: "Supervisor" }[role] || "User", role, name, email, password, missing: missing.map((field) => `${prefix}_${field}`) };
 }
 
 async function upsertAccount(account) {
@@ -68,6 +69,15 @@ async function seed() {
     await User.updateMany({ role: { $exists: false } }, { $set: { role: "user" } });
     await upsertAccount(readAccount("SEED_ADMIN", "admin"));
     await upsertAccount(readAccount("SEED_USER", "user"));
+    // Optional: a supervisor account for trying out supervision requests.
+    if (process.env.SEED_SUPERVISOR_EMAIL) {
+      const supervisor = readAccount("SEED_SUPERVISOR", "supervisor");
+      await upsertAccount(supervisor);
+      const user = await User.findOne({ email: supervisor.email });
+      if (user && user.role === "supervisor") {
+        await ensureProfile(user._id);
+      }
+    }
     console.log("Seed finished. Users are in the users collection. Open .env locally for the account emails and passwords.");
   } catch (error) {
     console.error(`Seeding failed: ${sanitizeErrorMessage(error)}`);

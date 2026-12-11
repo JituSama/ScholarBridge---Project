@@ -10,7 +10,7 @@ function getToken(req) {
 }
 
 function accountRole(user) {
-  return user && user.role === "admin" ? "admin" : "user";
+  return user && ["admin", "supervisor"].includes(user.role) ? user.role : "user";
 }
 
 async function requireAuth(req, res, next) {

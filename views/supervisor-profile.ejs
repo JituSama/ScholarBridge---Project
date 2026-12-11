@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+
+<main class="pg" id="main" style="max-width:920px">
+  <header class="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <a href="/supervision">Requests</a>
+      <span>&rsaquo;</span>
+      <span class="cur">Supervisor Profile</span>
+    </nav>
+    <h1 class="pg-title">Supervisor Profile</h1>
+    <p class="pg-sub">Students see this profile on the Supervisors page and choose one of your research areas when they ask you to supervise them.</p>
+  </header>
+
+  <div class="no-res" id="not-sup" role="status">
+    <h3 class="nr-title">Supervisor accounts only</h3>
+    <p class="nr-desc">This page is for supervisor accounts. Ask an admin to change your account role.</p>
+    <a class="nr-btn" href="/supervisors">Browse supervisors</a>
+  </div>
+
+  <form id="profile-form" hidden novalidate>
+    <section class="form-card">
+      <h2>About you</h2>
+      <div class="form-grid">
+        <div class="fld"><label for="p-designation">Designation</label><input id="p-designation" maxlength="80" placeholder="e.g. Assistant Professor" /></div>
+        <div class="fld"><label for="p-department">Department</label><input id="p-department" maxlength="120" placeholder="e.g. Computer Science and Engineering" /></div>
+        <div class="fld full"><label for="p-areas">Research areas (comma separated)</label><input id="p-areas" maxlength="900" placeholder="e.g. Machine Learning, Computer Vision, NLP" /></div>
+        <div class="fld full"><label for="p-bio">Short bio</label><textarea id="p-bio" rows="4" maxlength="1500"></textarea></div>
+        <div class="fld"><label for="p-office">Office location</label><input id="p-office" maxlength="120" placeholder="e.g. UB40501" /></div>
+        <div class="fld"><label for="p-max">Maximum students</label><input id="p-max" type="number" min="1" max="50" step="1" /></div>
+        <label class="f-check full"><input type="checkbox" id="p-accepting" /> <span class="fc-lbl">Accept new supervision requests</span></label>
+      </div>
+    </section>
+
+    <div class="err-txt" id="profile-error" role="alert"></div>
+    <div class="modal-actions" style="justify-content:flex-start">
+      <button class="srch-btn" type="submit" id="profile-save" style="height:40px;padding:0 20px">Save profile</button>
+      <a class="ghost-btn" href="/supervision" style="display:inline-flex;align-items:center;height:40px">Back to requests</a>
+    </div>
+  </form>
+</main>
+
+<footer class="foot">
+  <div class="foot-l">ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project</div>
+</footer>
+
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/supervisor-profile.js"></script>
+</body>
+</html>

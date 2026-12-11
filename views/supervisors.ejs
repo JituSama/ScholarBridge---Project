@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+
+<main class="pg" id="main">
+  <header class="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <span class="cur">Supervisors</span>
+    </nav>
+    <h1 class="pg-title">Find a Supervisor</h1>
+    <p class="pg-sub">Browse professors by research area and send a supervision request that explains your research interests. You can follow its status on the Requests page.</p>
+  </header>
+
+  <section class="srch-hero" aria-label="Search supervisors">
+    <form class="srch-row" id="sup-form" role="search">
+      <div class="srch-inp-wrap">
+        <svg class="srch-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="srch-inp" id="sup-q" type="search" maxlength="100" placeholder="Search by name, department, or research area" aria-label="Search supervisors" />
+      </div>
+      <button class="srch-btn" type="submit">Search</button>
+    </form>
+    <div class="srch-hints">
+      <span class="hint-lbl">Research areas:</span>
+      <div class="area-chips" id="area-chips"></div>
+    </div>
+  </section>
+
+  <div class="res-hdr">
+    <div class="res-meta">
+      <div class="res-count" id="sup-count"><strong>0</strong> supervisors</div>
+      <div class="res-qry" id="sup-sub">Loading supervisors...</div>
+    </div>
+    <a class="ghost-btn" href="/supervision" style="display:inline-flex;align-items:center">My requests</a>
+  </div>
+
+  <div class="papers grid" id="sup-list"></div>
+  <div class="no-res" id="sup-none" role="status">
+    <div class="nr-ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+    <h3 class="nr-title">No supervisors found</h3>
+    <p class="nr-desc">Try another name or research area. Supervisors show up here once they create a supervisor account.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-l">ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project</div>
+</footer>
+
+<div class="overlay" id="req-overlay" role="dialog" aria-labelledby="req-title">
+  <div class="modal wide">
+    <h2 id="req-title">Request supervision</h2>
+    <p id="req-sub"></p>
+    <div class="fld"><label for="req-area">Research area</label><select id="req-area"></select></div>
+    <div class="fld"><label for="req-message">Your research interests</label><textarea id="req-message" rows="6" maxlength="2000" placeholder="What you want to research, why this area, and any related coursework, projects, or papers you have read (at least 20 characters)."></textarea></div>
+    <div class="hint" id="req-count">0 / 2000</div>
+    <div class="err-txt" id="req-error" role="alert"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="req-cancel">Close</button>
+      <button class="srch-btn" type="button" id="req-send" style="height:37px;padding:0 14px;box-shadow:none">Send request</button>
+    </div>
+  </div>
+</div>
+
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/supervisors.js"></script>
+</body>
+</html>

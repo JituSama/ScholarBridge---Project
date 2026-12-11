@@ -14,4 +14,50 @@ function showRegister(req, res) {
   res.render("register", { title: "Create account", activeNav: "" });
 }
 
-module.exports = { showPaperSearch, showLibrary, showLogin, showRegister };
+function showSupervisors(req, res) {
+  res.render("supervisors", { title: "Find a Supervisor", activeNav: "supervisors" });
+}
+
+function showSupervision(req, res) {
+  res.render("supervision", { title: "Supervision Requests", activeNav: "supervision" });
+}
+
+function showSupervisorProfile(req, res) {
+  res.render("supervisor-profile", { title: "Supervisor Profile", activeNav: "supervision" });
+}
+
+function showAdmin(req, res) {
+  res.render("admin", { title: "Manage Accounts", activeNav: "" });
+}
+
+function showProposals(req, res) {
+  res.render("proposals", { title: "Research Proposals", activeNav: "proposals" });
+}
+
+// Feature 4: research portfolio pages
+function showMyPortfolio(req, res) {
+  res.render("portfolio", { title: "My Research Portfolio", activeNav: "portfolio" });
+}
+
+function showPortfolio(req, res) {
+  res.render("portfolio-view", { title: "Research Portfolio", activeNav: "portfolio", portfolioId: req.params.userId });
+}
+
+function showPeople(req, res) {
+  res.render("people", { title: "Browse Portfolios", activeNav: "portfolio" });
+}
+
+module.exports = {
+  showPaperSearch,
+  showLibrary,
+  showLogin,
+  showRegister,
+  showSupervisors,
+  showSupervision,
+  showSupervisorProfile,
+  showAdmin,
+  showProposals,
+  showMyPortfolio,
+  showPortfolio,
+  showPeople
+};
