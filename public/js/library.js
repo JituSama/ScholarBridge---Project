@@ -1,6 +1,7 @@
 let collections = [];
 let activeCollectionId = "";
 let collectionModalMode = "create";
+const READING_OPTIONS = '<option value="to_read">To Read</option><option value="reading">Reading</option><option value="reviewed">Reviewed</option>';
 
 function requireAuth() {
   if (SB.getToken()) {
@@ -46,7 +47,11 @@ async function loadLibrary() {
     collections = colData.collections;
     document.getElementById("col-all-count").textContent = colData.total;
     renderCollections();
-    const query = activeCollectionId ? `?collectionId=${encodeURIComponent(activeCollectionId)}` : "";
+    const params = new URLSearchParams();
+    if (activeCollectionId) params.set("collectionId", activeCollectionId);
+    const statusFilter = document.getElementById("status-filter").value;
+    if (statusFilter) params.set("readingStatus", statusFilter);
+    const query = params.toString() ? `?${params}` : "";
     const data = await SB.api(`/api/library/papers${query}`);
     sk.style.display = "none";
     document.getElementById("lib-count").innerHTML = `<strong>${data.results.length}</strong> saved papers`;
@@ -67,6 +72,11 @@ async function loadLibrary() {
           `value="${item.collectionId}"`,
           `value="${item.collectionId}" selected`
         )}</select>
+        <select class="move-sel rs-sel rs-${item.readingStatus}" data-reading="${item.id}" aria-label="Reading status">${READING_OPTIONS.replace(
+          `value="${item.readingStatus}"`,
+          `value="${item.readingStatus}" selected`
+        )}</select>
+        <button class="ghost-btn" type="button" data-notes="${item.id}" data-title="${SB.escape(item.paper.title)}" data-status="${item.readingStatus}">Notes${item.noteCount ? ` (${item.noteCount})` : ""}</button>
         <button class="danger-btn" type="button" data-remove="${item.id}">Remove</button>`;
         return SB.paperCard({ ...item.paper, saved: true }, { hideSave: true, extraFooter: extra });
       })
@@ -153,6 +163,21 @@ document.getElementById("col-delete").addEventListener("click", async () => {
 });
 
 document.getElementById("papers").addEventListener("change", async (event) => {
+  const reading = event.target.closest("[data-reading]");
+  if (reading) {
+    try {
+      await SB.api(`/api/library/papers/${reading.dataset.reading}/reading-status`, {
+        method: "PATCH",
+        body: JSON.stringify({ readingStatus: reading.value })
+      });
+      SB.toast("Reading status updated.");
+      if (document.getElementById("status-filter").value) loadLibrary();
+      else reading.className = `move-sel rs-sel rs-${reading.value}`;
+    } catch (error) {
+      SB.toast(error.message);
+    }
+    return;
+  }
   const sel = event.target.closest("[data-move]");
   if (!sel) return;
   try {
@@ -170,7 +195,7 @@ document.getElementById("papers").addEventListener("change", async (event) => {
 document.getElementById("papers").addEventListener("click", async (event) => {
   const btn = event.target.closest("[data-remove]");
   if (!btn) return;
-  const ok = await SB.confirm("Remove this paper from your library?");
+  const ok = await SB.confirm("Remove this paper from your library? Its notes will be deleted too.");
   if (!ok) return;
   try {
     await SB.api(`/api/library/papers/${btn.dataset.remove}`, { method: "DELETE" });
@@ -179,6 +204,8 @@ document.getElementById("papers").addEventListener("click", async (event) => {
     SB.toast(error.message);
   }
 });
+
+document.getElementById("status-filter").addEventListener("change", loadLibrary);
 
 window.addEventListener("sb-auth-changed", loadLibrary);
 loadLibrary();

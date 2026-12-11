@@ -2,15 +2,19 @@ const mongoose = require("mongoose");
 const Paper = require("../models/Paper");
 const Collection = require("../models/Collection");
 const SavedPaper = require("../models/SavedPaper");
+const PaperNote = require("../models/PaperNote");
+const { readingStatusError } = require("../services/noteRules");
 const { getWork, stripOpenAlexId } = require("../services/openAlexService");
 const { ensureDefaultCollection } = require("./authController");
 
-function serializeSaved(doc) {
+function serializeSaved(doc, noteCount = 0) {
   return {
     id: doc._id,
     openAlexId: doc.openAlexId,
     collectionId: doc.libraryCollection ? String(doc.libraryCollection._id || doc.libraryCollection) : null,
     savedAt: doc.createdAt,
+    readingStatus: doc.readingStatus || "to_read",
+    noteCount,
     paper: doc.paper
   };
 }
@@ -81,7 +85,7 @@ async function getCollection(req, res, next) {
       name: collection.name,
       isDefault: collection.isDefault,
       count: papers.length,
-      papers: papers.map(serializeSaved)
+      papers: papers.map((doc) => serializeSaved(doc))
     });
   } catch (error) {
     next(error);
@@ -156,11 +160,27 @@ async function listSavedPapers(req, res, next) {
     if (req.query.collectionId) {
       filter.libraryCollection = req.query.collectionId;
     }
+    if (req.query.readingStatus) {
+      const status = String(req.query.readingStatus);
+      const error = readingStatusError(status);
+      if (error) {
+        return res.status(400).json({ error });
+      }
+      // Papers saved before reading status existed have no value and count as "to_read".
+      filter.readingStatus = status === "to_read" ? { $in: ["to_read", null] } : status;
+    }
     const papers = await SavedPaper.find(filter)
       .sort({ createdAt: -1 })
       .populate("paper")
       .populate("libraryCollection");
-    res.json({ results: papers.map(serializeSaved) });
+    const counts = await PaperNote.aggregate([
+      { $match: { user: req.user._id, savedPaper: { $in: papers.map((p) => p._id) } } },
+      { $group: { _id: "$savedPaper", count: { $sum: 1 } } }
+    ]);
+    const countMap = new Map(counts.map((row) => [String(row._id), row.count]));
+    res.json({
+      results: papers.map((doc) => serializeSaved(doc, countMap.get(String(doc._id)) || 0))
+    });
   } catch (error) {
     next(error);
   }
@@ -290,7 +310,9 @@ async function removePaper(req, res, next) {
     if (!saved) {
       return res.status(404).json({ error: "Saved paper not found." });
     }
-    res.json({ ok: true });
+    // Notes belong to the saved copy of the paper, so they go with it.
+    const { deletedCount } = await PaperNote.deleteMany({ user: req.user._id, savedPaper: saved._id });
+    res.json({ ok: true, notesDeleted: deletedCount });
   } catch (error) {
     next(error);
   }

@@ -22,7 +22,7 @@
       <span class="cur">Saved Papers</span>
     </nav>
     <h1 class="pg-title">Personal Research Library</h1>
-    <p class="pg-sub">Save papers from search, organize them into collections, and move or remove items. Your library is private to your account.</p>
+    <p class="pg-sub">Save papers from search, organize them into collections, track what you have read, and keep notes on each paper. Your library is private to your account.</p>
   </header>
 
   <div class="layout">
@@ -47,7 +47,16 @@
           <div class="res-count" id="lib-count"><strong>0</strong> saved papers</div>
           <div class="res-qry" id="lib-sub">Sign in to load your library.</div>
         </div>
-        <a class="srch-btn" href="/search" style="height:37px;padding:0 16px;text-decoration:none">Search papers</a>
+        <div class="lib-tools">
+          <select class="move-sel" id="status-filter" aria-label="Filter by reading status">
+            <option value="">All reading statuses</option>
+            <option value="to_read">To Read</option>
+            <option value="reading">Reading</option>
+            <option value="reviewed">Reviewed</option>
+          </select>
+          <button class="ghost-btn" type="button" id="all-notes-btn">My notes</button>
+          <a class="srch-btn" href="/search" style="height:37px;padding:0 16px;text-decoration:none">Search papers</a>
+        </div>
       </div>
       <div id="sk-list" style="display:none;flex-direction:column;gap:13px">
         <div class="sk-card"><div class="sk-h sk"></div><div class="sk-b sk"></div></div>
@@ -80,8 +89,55 @@
   </div>
 </div>
 
+<div class="overlay" id="notes-overlay">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="notes-title">
+    <div class="pf-sec-hdr">
+      <h2 id="notes-title">Notes</h2>
+      <button class="ghost-btn" type="button" id="notes-close">Close</button>
+    </div>
+    <p class="notes-paper" id="notes-paper"></p>
+    <div class="notes-status" id="notes-status-row">
+      <label for="notes-status">Reading status</label>
+      <select class="move-sel" id="notes-status">
+        <option value="to_read">To Read</option>
+        <option value="reading">Reading</option>
+        <option value="reviewed">Reviewed</option>
+      </select>
+    </div>
+    <div class="area-chips notes-filter" id="notes-filter" hidden></div>
+    <div class="notes-list" id="notes-list"></div>
+    <form class="form-card note-form" id="note-form" autocomplete="off">
+      <h2 id="note-form-title">Add a note</h2>
+      <div class="fld">
+        <label for="note-text">Note</label>
+        <textarea id="note-text" rows="4" maxlength="5000" placeholder="What did you learn from this paper?"></textarea>
+      </div>
+      <div class="fld">
+        <label>Tags</label>
+        <div class="area-chips" id="note-tags"></div>
+      </div>
+      <div class="form-grid">
+        <div class="fld">
+          <label for="note-page">Page (optional)</label>
+          <input id="note-page" type="text" maxlength="40" placeholder="e.g. 7 or 12-14" />
+        </div>
+        <div class="fld full">
+          <label for="note-passage">Passage or quote (optional)</label>
+          <textarea id="note-passage" rows="2" maxlength="1000" placeholder="Copy the sentence or section you are referring to"></textarea>
+        </div>
+      </div>
+      <div class="err-txt" id="note-error"></div>
+      <div class="modal-actions">
+        <button class="ghost-btn" type="button" id="note-cancel" hidden>Cancel edit</button>
+        <button class="srch-btn" type="submit" id="note-save" style="height:37px;padding:0 14px;box-shadow:none">Add note</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <%- include("partials/sb-modals") %>
 <script src="/js/sb-api.js"></script>
 <script src="/js/library.js"></script>
+<script src="/js/notes.js"></script>
 </body>
 </html>

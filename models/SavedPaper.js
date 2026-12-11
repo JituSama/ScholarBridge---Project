@@ -5,7 +5,9 @@ const savedPaperSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     paper: { type: mongoose.Schema.Types.ObjectId, ref: "Paper", required: true },
     openAlexId: { type: String, required: true, trim: true },
-    libraryCollection: { type: mongoose.Schema.Types.ObjectId, ref: "Collection", default: null }
+    libraryCollection: { type: mongoose.Schema.Types.ObjectId, ref: "Collection", default: null },
+    // Feature 6: where the student is in reading this paper.
+    readingStatus: { type: String, enum: ["to_read", "reading", "reviewed"], default: "to_read" }
   },
   { timestamps: true }
 );
