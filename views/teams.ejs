@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+
+<main class="pg" id="main">
+  <header class="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <span class="cur">Research Teams</span>
+    </nav>
+    <h1 class="pg-title">Research Teams</h1>
+    <p class="pg-sub">Find teammates for collaborative research. Open a team with the skills you need, or apply to join one with a short motivation statement. Owners see your portfolio when they review applications.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Views">
+      <div class="sb-hdr"><span class="sb-title">Teams</span></div>
+      <div class="col-list" id="view-list">
+        <button class="col-item on" type="button" data-view="browse"><span>Open opportunities</span></button>
+        <button class="col-item" type="button" data-view="mine"><span>Created by me</span><span class="cnt" id="cnt-mine">0</span></button>
+        <button class="col-item" type="button" data-view="applications"><span>My applications</span><span class="cnt" id="cnt-apps">0</span></button>
+      </div>
+      <div class="col-actions">
+        <button class="srch-btn" type="button" id="new-team" style="height:37px;padding:0 14px;box-shadow:none">New opportunity</button>
+      </div>
+    </aside>
+
+    <section aria-label="Research team opportunities">
+      <form class="srch-row team-search" id="team-form" role="search">
+        <div class="srch-inp-wrap">
+          <svg class="srch-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input class="srch-inp" id="team-q" type="search" maxlength="100" placeholder="Search by title, description, research area or skill" aria-label="Search opportunities" />
+        </div>
+        <button class="srch-btn" type="submit">Search</button>
+      </form>
+      <div class="srch-hints team-skills" id="skill-row">
+        <span class="hint-lbl">Skills:</span>
+        <div class="area-chips" id="skill-chips"></div>
+      </div>
+      <div class="lib-toolbar">
+        <div class="res-meta">
+          <div class="res-count" id="team-count"><strong>0</strong> opportunities</div>
+          <div class="res-qry" id="team-sub">Loading...</div>
+        </div>
+      </div>
+      <div class="papers" id="team-list"></div>
+      <div class="no-res" id="team-none" role="status">
+        <div class="nr-ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="3"/><path d="M7 20v-1a5 5 0 0 1 10 0v1"/></svg></div>
+        <h3 class="nr-title" id="team-none-title">No opportunities found</h3>
+        <p class="nr-desc" id="team-none-desc">Try another search or skill, or open a team yourself.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-l">ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project</div>
+</footer>
+
+<%- include("partials/team-modals") %>
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/team-common.js"></script>
+<script src="/js/teams.js"></script>
+</body>
+</html>

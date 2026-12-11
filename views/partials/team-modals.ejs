@@ -1,0 +1,33 @@
+<div class="overlay" id="opp-overlay" role="dialog" aria-modal="true" aria-labelledby="opp-title">
+  <form class="modal wide" id="opp-form" autocomplete="off">
+    <h2 id="opp-title">New research team opportunity</h2>
+    <p>Describe the project and the people you need. Others can apply until you close it or every position is filled.</p>
+    <div class="fld"><label for="opp-name">Title</label><input id="opp-name" type="text" maxlength="150" placeholder="e.g. Bangla fake-news detection team" /></div>
+    <div class="fld"><label for="opp-desc">Description</label><textarea id="opp-desc" rows="6" maxlength="5000" placeholder="The research question, what members will do, time commitment, and how the team will work (at least 20 characters)."></textarea></div>
+    <div class="form-grid">
+      <div class="fld"><label for="opp-area">Research area (optional)</label><input id="opp-area" type="text" maxlength="80" placeholder="e.g. Natural Language Processing" /></div>
+      <div class="fld"><label for="opp-positions">Available positions</label><input id="opp-positions" type="number" min="1" max="20" value="2" /></div>
+      <div class="fld full"><label for="opp-skills">Required skills (comma-separated)</label><input id="opp-skills" type="text" maxlength="600" placeholder="e.g. Python, PyTorch, Data annotation" /></div>
+    </div>
+    <div class="err-txt" id="opp-error" role="alert"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="opp-cancel">Cancel</button>
+      <button class="srch-btn" type="submit" id="opp-save" style="height:37px;padding:0 14px;box-shadow:none">Create</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay" id="apply-overlay" role="dialog" aria-modal="true" aria-labelledby="apply-title">
+  <form class="modal wide" id="apply-form" autocomplete="off">
+    <h2 id="apply-title">Apply to join</h2>
+    <p id="apply-sub">Explain why you want to join and what you bring. The owner will also see your research portfolio, so keep it up to date.</p>
+    <div class="fld"><label for="apply-motivation">Motivation statement</label><textarea id="apply-motivation" rows="6" maxlength="2000" placeholder="Your interest in this research, relevant skills, courses or projects (at least 20 characters)."></textarea></div>
+    <div class="hint" id="apply-count">0 / 2000</div>
+    <div class="err-txt" id="apply-error" role="alert"></div>
+    <div class="modal-actions">
+      <a class="ghost-btn" href="/portfolio" style="display:inline-flex;align-items:center;margin-right:auto">Edit my portfolio</a>
+      <button class="ghost-btn" type="button" id="apply-cancel">Cancel</button>
+      <button class="srch-btn" type="submit" id="apply-send" style="height:37px;padding:0 14px;box-shadow:none">Send application</button>
+    </div>
+  </form>
+</div>

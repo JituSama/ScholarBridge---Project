@@ -215,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Pages the sign-in screen may send people back to.
-const SB_NEXT_PAGES = ["/library", "/search", "/supervisors", "/supervision", "/supervisor-profile", "/admin", "/proposals", "/portfolio", "/people"];
+const SB_NEXT_PAGES = ["/library", "/search", "/supervisors", "/supervision", "/supervisor-profile", "/admin", "/proposals", "/portfolio", "/people", "/teams"];
 
 // Feature 7 helpers: date formatting, fresh account role, and the navbar bell.
 Object.assign(SB, {

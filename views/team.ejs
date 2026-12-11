@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+
+<main class="pg" id="main" style="max-width:1000px" data-team-id="<%= teamId %>">
+  <header class="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <a href="/teams">Research Teams</a>
+      <span>&rsaquo;</span>
+      <span class="cur" id="tm-crumb">Team</span>
+    </nav>
+  </header>
+
+  <div class="no-res" id="tm-msg" role="status">
+    <h3 class="nr-title" id="tm-msg-title">Loading...</h3>
+    <p class="nr-desc" id="tm-msg-desc"></p>
+    <a class="nr-btn" href="/teams">Back to research teams</a>
+  </div>
+
+  <div id="tm-body" hidden>
+    <section class="form-card">
+      <div class="pf-head">
+        <div>
+          <div class="badges" id="tm-badges"></div>
+          <h1 class="pf-name" id="tm-title"></h1>
+          <div class="pf-headline" id="tm-owner"></div>
+        </div>
+        <div class="pf-acts" id="tm-actions"></div>
+      </div>
+      <p class="pf-bio" id="tm-desc"></p>
+      <div class="pf-label">Required skills</div>
+      <div class="pf-tags" id="tm-skills"></div>
+      <div id="tm-mine"></div>
+    </section>
+
+    <section class="form-card">
+      <div class="pf-sec-hdr"><h2>Members <span class="cnt" id="tm-members-count">0</span></h2></div>
+      <div id="tm-members"></div>
+    </section>
+
+    <section class="form-card" id="tm-apps-card" hidden>
+      <div class="pf-sec-hdr">
+        <h2>Applications <span class="cnt" id="tm-apps-count">0</span></h2>
+        <select class="move-sel" id="tm-apps-filter" aria-label="Filter applications">
+          <option value="pending">Pending</option>
+          <option value="accepted">Members</option>
+          <option value="">All</option>
+        </select>
+      </div>
+      <p class="pf-note">Each applicant's portfolio summary is shown below. Skills that match what this team needs are highlighted. Open the full portfolio before deciding.</p>
+      <div id="tm-apps"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-l">ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project</div>
+</footer>
+
+<div class="overlay" id="decide-overlay" role="dialog" aria-modal="true" aria-labelledby="decide-title">
+  <div class="modal">
+    <h2 id="decide-title">Accept application</h2>
+    <p id="decide-sub"></p>
+    <div class="fld"><label for="decide-note">Note to the applicant (optional)</label><textarea id="decide-note" rows="3" maxlength="1000"></textarea></div>
+    <div class="err-txt" id="decide-error" role="alert"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="decide-cancel">Cancel</button>
+      <button class="srch-btn" type="button" id="decide-ok" style="height:37px;padding:0 14px;box-shadow:none">Accept</button>
+    </div>
+  </div>
+</div>
+
+<%- include("partials/team-modals") %>
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/team-common.js"></script>
+<script src="/js/team.js"></script>
+</body>
+</html>

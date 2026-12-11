@@ -47,6 +47,15 @@ function showPeople(req, res) {
   res.render("people", { title: "Browse Portfolios", activeNav: "portfolio" });
 }
 
+// Feature 8: research teams
+function showTeams(req, res) {
+  res.render("teams", { title: "Research Teams", activeNav: "teams" });
+}
+
+function showTeam(req, res) {
+  res.render("team", { title: "Research Team", activeNav: "teams", teamId: req.params.id });
+}
+
 module.exports = {
   showPaperSearch,
   showLibrary,
@@ -59,5 +68,7 @@ module.exports = {
   showProposals,
   showMyPortfolio,
   showPortfolio,
-  showPeople
+  showPeople,
+  showTeams,
+  showTeam
 };

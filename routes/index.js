@@ -45,4 +45,11 @@ router.get("/portfolio/:userId", supervisionPages.showPortfolio);
 router.get("/people", supervisionPages.showPeople);
 router.use("/api/portfolios", portfolioRoutes);
 
+// Feature 8: research team opportunities and membership requests
+const teamRoutes = require("./teamRoutes");
+
+router.get("/teams", supervisionPages.showTeams);
+router.get("/teams/:id", supervisionPages.showTeam);
+router.use("/api/teams", teamRoutes);
+
 module.exports = router;
