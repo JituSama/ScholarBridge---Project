@@ -27,6 +27,9 @@ PORT=3000
 MONGODB_URI=mongodb+srv://<USERNAME>:<PASSWORD>@<CLUSTER>.mongodb.net/scholarbridge?retryWrites=true&w=majority
 JWT_SECRET=<LONG_RANDOM_STRING>
 OPENALEX_MAILTO=<YOUR_EMAIL>
+# Optional but recommended: a free key from https://openalex.org/settings/api.
+# Without it, OpenAlex allows only about 100 searches a day shared by everyone on your network.
+OPENALEX_API_KEY=<YOUR_FREE_OPENALEX_KEY>
 ```
 
 The server starts only after MongoDB connects.

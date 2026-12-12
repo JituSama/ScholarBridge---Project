@@ -175,10 +175,24 @@ function isTimeout(error) {
   return error.name === "TimeoutError" || error.name === "AbortError" || error.code === "ABORT_ERR";
 }
  
+// OpenAlex gives requests without an API key a small free daily budget shared by everyone on
+// the same network (about 100 searches a day). A free key from https://openalex.org/settings/api
+// in OPENALEX_API_KEY gives this app its own budget. The key is added here so it never shows up in
+// URLs that are built, logged or tested elsewhere.
+function withApiKey(url) {
+  const key = String(process.env.OPENALEX_API_KEY || "").trim();
+  if (!key) {
+    return url;
+  }
+  const withKey = new URL(url);
+  withKey.searchParams.set("api_key", key);
+  return withKey.toString();
+}
+
 async function fetchOpenAlex(url) {
   let response;
   try {
-    response = await fetch(url, {
+    response = await fetch(withApiKey(url), {
       signal: AbortSignal.timeout(15000),
       headers: {
         "User-Agent": `ScholarBridge/1.0 (mailto:${process.env.OPENALEX_MAILTO || "scholarbridge@example.com"})`
@@ -193,6 +207,15 @@ async function fetchOpenAlex(url) {
     const network = new Error("Could not reach OpenAlex.");
     network.statusCode = 502;
     throw network;
+  }
+  if (response.status === 429) {
+    const limited = new Error(
+      process.env.OPENALEX_API_KEY
+        ? "OpenAlex is receiving too many requests from this app. Wait a moment and try again."
+        : "OpenAlex's free daily search limit for this network has been reached, or too many searches were sent at once. Try again later, or add a free OPENALEX_API_KEY to .env."
+    );
+    limited.statusCode = 503;
+    throw limited;
   }
   return response;
 }
