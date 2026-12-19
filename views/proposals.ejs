@@ -28,6 +28,17 @@
     <a href="/supervisors">Find a supervisor</a>
   </div>
 
+  <section class="form-card mp-card" id="my-progress" aria-label="My thesis progress" hidden>
+    <div class="dd-sec-hdr">
+      <div>
+        <h2>My thesis progress</h2>
+        <p class="hint" id="mp-sub"></p>
+      </div>
+      <div class="dd-prog" id="mp-prog"></div>
+    </div>
+    <div id="mp-list"></div>
+  </section>
+
   <div class="layout">
     <aside class="sidebar" aria-label="Filter by status">
       <div class="sb-hdr"><span class="sb-title">Status</span></div>
@@ -106,5 +117,6 @@
 <%- include("partials/sb-modals") %>
 <script src="/js/sb-api.js"></script>
 <script src="/js/proposals.js"></script>
+<script src="/js/my-progress.js"></script>
 </body>
 </html>

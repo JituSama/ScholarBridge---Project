@@ -1,6 +1,7 @@
 const SupervisionRequest = require("../models/SupervisionRequest");
 const { findSupervisor } = require("./supervisorController");
 const { canTransition, requestError } = require("../services/supervisionRules");
+const { notify, notifyMany } = require("../services/notificationService");
 
 const { STATUSES } = SupervisionRequest;
 
@@ -69,6 +70,13 @@ async function createRequest(req, res, next) {
       supervisor: supervisor._id,
       researchArea,
       message: String(req.body.message).trim()
+    });
+    await notify({
+      recipient: supervisor._id,
+      actor: req.user._id,
+      type: "supervision_requested",
+      refId: request._id,
+      data: { actorName: req.user.name, area: researchArea }
     });
     await request.populate(POPULATE);
     res.status(201).json(serializeRequest(request, String(req.user._id)));
@@ -155,7 +163,26 @@ async function updateStatus(req, res, next) {
       request.decisionNote = note;
     }
     await request.save();
+    if (actor === "supervisor") {
+      await notify({
+        recipient: request.student,
+        actor: req.user._id,
+        type: "supervision_decided",
+        refId: request._id,
+        data: { actorName: req.user.name, status: to, note }
+      });
+    } else if (to === "withdrawn") {
+      await notify({
+        recipient: request.supervisor,
+        actor: req.user._id,
+        type: "supervision_withdrawn",
+        refId: request._id,
+        data: { actorName: req.user.name }
+      });
+    }
     if (to === "accepted") {
+      // Tell the other supervisors that this student's requests to them are closed.
+      const closing = await SupervisionRequest.find({ student: request.student, status: "pending", _id: { $ne: request._id } }).select("supervisor");
       // A student has one supervisor, so their other open requests close automatically.
       await SupervisionRequest.updateMany(
         { student: request.student, status: "pending", _id: { $ne: request._id } },
@@ -167,6 +194,17 @@ async function updateStatus(req, res, next) {
           }
         }
       );
+      if (closing.length) {
+        await request.populate({ path: "student", select: "name" });
+        await notifyMany(
+          closing.map((other) => ({
+            recipient: other.supervisor,
+            type: "supervision_withdrawn",
+            refId: other._id,
+            data: { actorName: request.student.name, automatic: true }
+          }))
+        );
+      }
     }
     await request.populate(POPULATE);
     res.json(serializeRequest(request, String(req.user._id)));

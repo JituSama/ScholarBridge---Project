@@ -31,6 +31,17 @@ const userSchema = new mongoose.Schema(
     googleId: {
       type: String,
       default: undefined
+    },
+    // Notification center: email alerts are off until the user turns them on.
+    notificationPrefs: {
+      email: { type: Boolean, default: false },
+      categories: {
+        proposals: { type: Boolean, default: true },
+        supervision: { type: Boolean, default: true },
+        meetings: { type: Boolean, default: true },
+        teams: { type: Boolean, default: true },
+        milestones: { type: Boolean, default: true }
+      }
     }
   },
   { timestamps: true }

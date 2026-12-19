@@ -20,7 +20,7 @@
     const params = new URLSearchParams(window.location.hash.slice(1));
     history.replaceState(null, "", "/auth/google/done");
     const token = params.get("token");
-    const next = SB_NEXT_PAGES.includes(params.get("next")) ? params.get("next") : "/search";
+    const asked = SB_NEXT_PAGES.includes(params.get("next")) ? params.get("next") : "";
     if (!token) {
       window.location.replace("/login?google_error=" + encodeURIComponent("Google sign-in did not finish. Please try again."));
       return;
@@ -31,7 +31,7 @@
       window.location.replace("/login?google_error=" + encodeURIComponent("Google sign-in did not finish. Please try again."));
       return;
     }
-    window.location.replace(next);
+    window.location.replace(asked || SB.homeFor(user));
   })();
 </script>
 </body>

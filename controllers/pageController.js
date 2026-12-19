@@ -66,6 +66,16 @@ function showTrends(req, res) {
   res.render("trends", { title: "Research Trends", activeNav: "trends" });
 }
 
+// Notification center
+function showNotifications(req, res) {
+  res.render("notifications", { title: "Notifications", activeNav: "notifications" });
+}
+
+// Supervisor dashboard
+function showDashboard(req, res) {
+  res.render("dashboard", { title: "Supervisor Dashboard", activeNav: "dashboard" });
+}
+
 module.exports = {
   showPaperSearch,
   showLibrary,
@@ -82,5 +92,7 @@ module.exports = {
   showTeams,
   showTeam,
   showMeetings,
-  showTrends
+  showTrends,
+  showNotifications,
+  showDashboard
 };

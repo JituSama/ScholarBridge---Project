@@ -195,3 +195,63 @@ Code: `models/SavedTopic.js`, `services/trendRules.js`, `yearlyCounts` in `servi
 | GET, POST, DELETE | `/api/trends/saved`, `/api/trends/saved/:id` | signed in |
 
 `tests/trends.test.js` covers the maths and the OpenAlex request; `tests/trends-flow.test.js` runs the API and saved topics when `TEST_MONGODB_URI` is set (database `_trends`).
+
+## Notification center
+
+- The navbar bell shows the number of **unread notifications**. Click it for the latest 8 (each opens its page and is marked read), **Mark all as read**, or **See all notifications**.
+- `/notifications`: the full inbox with **All / Unread**, a filter per category (Proposals, Supervision, Meetings, Teams, Milestones), mark read or unread, delete, and pages of 20. Notifications are removed automatically after 90 days.
+- Notified events: proposal submitted / reviewed; supervision request sent, accepted, rejected, withdrawn (and closed automatically when another supervisor accepts); meeting requested, confirmed, declined, cancelled, new time proposed / accepted / rejected, and a **reminder about 24 hours before** a confirmed meeting; team application sent, accepted, rejected, removed, withdrawn, left. Nobody is notified about their own action.
+- **Email alerts** are off by default. On `/notifications` each user can switch them on and pick categories. Emails go only to the recipient's own address and are sent in the background; a mail problem never blocks the action.
+
+Email setup (optional, free): use a Gmail account made for ScholarBridge, turn on 2-Step Verification, create an **App password** (Google Account > Security > App passwords), then add to `.env`:
+
+```env
+EMAIL_USER=<SCHOLARBRIDGE_GMAIL>@gmail.com
+EMAIL_APP_PASSWORD=<16_CHARACTER_APP_PASSWORD>
+EMAIL_FROM_NAME=ScholarBridge
+APP_URL=http://localhost:<PORT>
+```
+
+Without these keys the app only sends in-app notifications. Run `npm install` once after pulling, for the `nodemailer` package.
+
+Code: `models/Notification.js`, `services/notificationRules.js` (message text, preferences), `services/notificationService.js` (`notify()` used by the proposal, supervision, meeting and team controllers), `services/emailService.js` (Nodemailer + Gmail), `services/reminderService.js` (24-hour meeting reminders every 10 minutes, started in `app.js`), `controllers/notificationController.js`, `routes/notificationRoutes.js`, `views/notifications.ejs`, `public/js/notifications.js`; bell panel in `views/partials/sb-nav.ejs` and `public/js/sb-api.js`.
+
+| Method | Path | Who |
+| --- | --- | --- |
+| GET | `/api/notifications?unread=1&category=meetings&page=1&limit=20` | signed in |
+| GET | `/api/notifications/unread-count` | signed in |
+| PATCH | `/api/notifications/:id/read` `{ read: true\|false }` | recipient |
+| POST | `/api/notifications/read-all` `{ category? }` | signed in |
+| DELETE | `/api/notifications/:id` | recipient |
+| GET, PUT | `/api/notifications/preferences` `{ email, categories: { meetings: false } }` | signed in |
+
+`tests/notifications.test.js` covers the messages, preferences and email text; `tests/notifications-flow.test.js` runs every event, the inbox tools, reminders and email (with a fake mail server) when `TEST_MONGODB_URI` is set (database `_notifications`).
+
+## Navbar
+
+Pages are grouped into four menus so the bar stays short: **Research** (Search papers, Saved papers, Trends), **My Thesis** (Proposals, Meetings, and Supervisor dashboard for supervisors), **Supervision** (Find a supervisor, Supervision requests) and **Network** (My portfolio, Browse portfolios, Research teams). The menu of the current page is highlighted. On narrow screens the menus fold into a ☰ button.
+
+## Supervisor dashboard
+
+- `/dashboard` (menu **My Thesis > Supervisor dashboard**, supervisors only). Supervisors land here after signing in; students land on paper search as before.
+- **Needs my attention**: proposals to review, meetings to answer (new requests and new times the student proposed), new supervision requests, milestones to confirm, overdue milestones.
+- **My students** table: one row per accepted student with research area, latest proposal and its status (drafts show only as "Draft", never their text), next meeting, meetings held, a progress bar, the next milestone with its due date, and last activity. Search by name, filter by proposal status, sort by name, progress, next meeting or last activity, **Needs attention** filter, and **Export CSV**.
+- **Next 7 days**: all meetings with your students this week, with a Join Google Meet button for online ones.
+- Click a student for the side panel: their **milestones** (add, edit, delete, reorder, set status, Confirm, or one click **Add standard thesis milestones**: Topic finalised, Literature review, Proposal accepted, Methodology, Data collection / implementation, Results, Draft report, Final submission), their proposal history with feedback, and their meetings.
+- Capacity shows "4 of 5 students" from the supervisor profile.
+- Students see **My thesis progress** at the top of **My Proposals**: their milestones, due dates and progress. They can Start a milestone or **Mark done** with a note; the supervisor confirms or reopens it.
+- Milestone statuses: Not started, In progress, Done (waiting for confirmation), Confirmed. Overdue is worked out from the due date (Bangladesh date). Progress = confirmed + half of done, out of all milestones. Up to 20 milestones per student.
+- Notifications (category Milestones): milestones added, marked done, confirmed, reopened, due in 2 days or less (student), and overdue (student and supervisor), each reminder sent once per due date by the same 10-minute timer as meeting reminders.
+
+Code: `models/Milestone.js`, `services/milestoneRules.js`, `services/dashboardService.js` (grouped queries for all students, CSV), `controllers/milestoneController.js`, `controllers/dashboardController.js`, `routes/milestoneRoutes.js`, `routes/dashboardRoutes.js`, `views/dashboard.ejs`, `public/js/dashboard.js`, `public/js/my-progress.js` (student card on `views/proposals.ejs`).
+
+| Method | Path | Who |
+| --- | --- | --- |
+| GET | `/api/dashboard`, `/api/dashboard/students/:studentId`, `/api/dashboard/export.csv` | supervisor |
+| GET | `/api/milestones?student=ID` (supervisor) or `/api/milestones` (student's own) | signed in |
+| POST | `/api/milestones` `{ student, title, dueDate, note }`, `/api/milestones/template` `{ student }` | supervisor |
+| PUT, DELETE | `/api/milestones/:id` `{ title, dueDate, note }` | supervisor |
+| PUT | `/api/milestones/reorder` `{ student, ids }` | supervisor |
+| PATCH | `/api/milestones/:id/status` `{ status, note }` | student or supervisor |
+
+`tests/dashboard.test.js` covers milestone rules, progress and CSV; `tests/dashboard-flow.test.js` runs the dashboard, milestones, permissions, CSV and reminders when `TEST_MONGODB_URI` is set (database `_dashboard`).

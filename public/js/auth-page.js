@@ -1,11 +1,11 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function nextUrl() {
+function nextUrl(user) {
   const next = new URLSearchParams(window.location.search).get("next");
   if (SB_NEXT_PAGES.includes(next)) {
     return next;
   }
-  return "/search";
+  return SB.homeFor(user || SB.getUser());
 }
 
 function showError(message) {
@@ -118,7 +118,7 @@ document.getElementById("login-form")?.addEventListener("submit", async (event) 
       body: JSON.stringify({ email, password })
     });
     SB.setSession(data.token, data.user);
-    window.location.assign(nextUrl());
+    window.location.assign(nextUrl(data.user));
   } catch (error) {
     setLoading(form, false);
     showError(error.message || "Invalid email or password.");

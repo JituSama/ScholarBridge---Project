@@ -67,4 +67,18 @@ const trendRoutes = require("./trendRoutes");
 router.get("/trends", supervisionPages.showTrends);
 router.use("/api/trends", trendRoutes);
 
+// Notification center: one inbox behind the navbar bell, with optional email alerts
+const notificationRoutes = require("./notificationRoutes");
+
+router.get("/notifications", supervisionPages.showNotifications);
+router.use("/api/notifications", notificationRoutes);
+
+// Supervisor dashboard: supervised students, their proposals, meetings and thesis milestones
+const dashboardRoutes = require("./dashboardRoutes");
+const milestoneRoutes = require("./milestoneRoutes");
+
+router.get("/dashboard", supervisionPages.showDashboard);
+router.use("/api/dashboard", dashboardRoutes);
+router.use("/api/milestones", milestoneRoutes);
+
 module.exports = router;

@@ -49,6 +49,8 @@ async function startServer() {
   try {
     await connectDB();
     app.listen(port, () => console.log(`Server running at http://localhost:${port}`));
+    // Notification center: 24-hour meeting reminders (only when the server really runs, never in tests).
+    require("./services/reminderService").startReminderTimer();
   } catch (error) {
     console.error(`Unable to start server: ${sanitizeErrorMessage(error)}`);
     process.exitCode = 1;

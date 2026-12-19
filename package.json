@@ -8,7 +8,7 @@
     "dev": "nodemon app.js",
     "seed": "node scripts/seed.js",
     "verify:api": "node scripts/verify-module1.js",
-    "test": "node --test tests/openalex.test.js tests/library-rules.test.js tests/live-openalex.test.js tests/auth.test.js tests/supervision.test.js tests/supervision-flow.test.js tests/proposals.test.js tests/proposal-flow.test.js tests/portfolio.test.js tests/portfolio-flow.test.js tests/notes.test.js tests/notes-flow.test.js tests/teams.test.js tests/teams-flow.test.js tests/meetings.test.js tests/meetings-flow.test.js tests/trends.test.js tests/trends-flow.test.js"
+    "test": "node --test tests/openalex.test.js tests/library-rules.test.js tests/live-openalex.test.js tests/auth.test.js tests/supervision.test.js tests/supervision-flow.test.js tests/proposals.test.js tests/proposal-flow.test.js tests/portfolio.test.js tests/portfolio-flow.test.js tests/notes.test.js tests/notes-flow.test.js tests/teams.test.js tests/teams-flow.test.js tests/meetings.test.js tests/meetings-flow.test.js tests/trends.test.js tests/trends-flow.test.js tests/notifications.test.js tests/notifications-flow.test.js tests/dashboard.test.js tests/dashboard-flow.test.js"
   },
   "keywords": [
     "express",
@@ -23,8 +23,9 @@
     "ejs": "^3.1.10",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
+    "mongodb": "^7.10.0",
     "mongoose": "^8.9.5",
-    "mongodb": "^7.10.0"
+    "nodemailer": "^10.6.7"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

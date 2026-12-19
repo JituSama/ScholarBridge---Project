@@ -61,6 +61,8 @@ const meetingSchema = new mongoose.Schema(
       error: { type: String, default: "" }
     },
     history: { type: [historySchema], default: [] },
+    // Notification center: when the 24-hour reminder went out (cleared when the time changes).
+    reminderSentAt: { type: Date, default: null },
     // true while pending or confirmed. Kept in sync before validation so the
     // partial unique index below blocks two live bookings of the same slot.
     active: { type: Boolean, default: true }

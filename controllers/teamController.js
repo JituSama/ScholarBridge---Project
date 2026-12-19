@@ -7,6 +7,7 @@ const SupervisorProfile = require("../models/SupervisorProfile");
 const TeamOpportunity = require("../models/TeamOpportunity");
 const TeamApplication = require("../models/TeamApplication");
 const { serializePortfolio } = require("./portfolioController");
+const { notify } = require("../services/notificationService");
 const {
   APP_STATUSES,
   LIMITS,
@@ -279,6 +280,13 @@ async function applyToOpportunity(req, res, next) {
         throw error;
       }
     }
+    await notify({
+      recipient: opp.owner,
+      actor: req.user._id,
+      type: "team_applied",
+      refId: app._id,
+      data: { actorName: req.user.name, teamTitle: opp.title, teamId: String(opp._id) }
+    });
     res.status(201).json(serializeApplication(app, { opportunity: { id: String(opp._id), title: opp.title } }));
   } catch (error) {
     next(error);
@@ -339,6 +347,12 @@ async function updateApplicationStatus(req, res, next) {
     if (actor === "owner") app.decisionNote = note;
     app.decidedAt = new Date();
     await app.save();
+    const team = { actorName: req.user.name, teamTitle: opp.title, teamId: String(opp._id), status: to, note };
+    if (actor === "owner") {
+      await notify({ recipient: app.applicant, actor: req.user._id, type: "team_decided", refId: app._id, data: team });
+    } else {
+      await notify({ recipient: opp.owner, actor: req.user._id, type: "team_left", refId: app._id, data: team });
+    }
     res.json(serializeApplication(app));
   } catch (error) {
     next(error);

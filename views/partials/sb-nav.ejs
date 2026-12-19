@@ -1,3 +1,28 @@
+<%
+  // The navbar groups the pages into four menus so it stays short as features are added.
+  const navGroups = [
+    { key: "research", label: "Research", icon: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>', items: [
+      { href: "/search", nav: "search", id: "nl-lib", label: "Search papers", desc: "Find papers on OpenAlex" },
+      { href: "/library", nav: "library", id: "nl-saved", label: "Saved papers", desc: "Your library, collections and notes" },
+      { href: "/trends", nav: "trends", id: "nl-trends", label: "Trends", desc: "Papers per year for a topic" }
+    ] },
+    { key: "thesis", label: "My Thesis", icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>', items: [
+      { href: "/dashboard", nav: "dashboard", id: "nl-dash", label: "Supervisor dashboard", desc: "All your students at a glance", role: "supervisor" },
+      { href: "/proposals", nav: "proposals", id: "nl-prop", label: "Proposals", desc: "Write, submit and review proposals" },
+      { href: "/meetings", nav: "meetings", id: "nl-meet", label: "Meetings", desc: "Book and manage supervisor meetings" }
+    ] },
+    { key: "supervision", label: "Supervision", icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', items: [
+      { href: "/supervisors", nav: "supervisors", id: "nl-sup", label: "Find a supervisor", desc: "Browse supervisors and their areas" },
+      { href: "/supervision", nav: "supervision", id: "nl-supv", label: "Supervision requests", desc: "Send, track and answer requests" }
+    ] },
+    { key: "network", label: "Network", icon: '<circle cx="12" cy="8" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M7 20v-1a5 5 0 0 1 10 0v1"/>', items: [
+      { href: "/portfolio", nav: "portfolio", id: "nl-port", label: "My portfolio", desc: "Interests, skills and publications" },
+      { href: "/people", nav: "portfolio", id: "nl-people", label: "Browse portfolios", desc: "Students and supervisors" },
+      { href: "/teams", nav: "teams", id: "nl-teams", label: "Research teams", desc: "Join or open a research team" }
+    ] }
+  ];
+  const currentNav = typeof activeNav === "undefined" ? "" : activeNav;
+%>
 <nav class="nav" id="navbar">
   <div class="nav-in">
     <a class="nav-logo" href="/search" id="logo-link">
@@ -6,21 +31,30 @@
       </div>
       <span class="logo-tx">Scholar<span>Bridge</span></span>
     </a>
-    <ul class="nav-links">
-      <li><a href="/search" class="<%= activeNav === 'search' ? 'active' : '' %>" id="nl-lib"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Research Library</a></li>
-      <li><a href="/trends" class="<%= activeNav === 'trends' ? 'active' : '' %>" id="nl-trends"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Trends</a></li>
-      <li><a href="/library" class="<%= activeNav === 'library' ? 'active' : '' %>" id="nl-saved"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>Saved Papers</a></li>
-      <li><a href="/proposals" class="<%= activeNav === 'proposals' ? 'active' : '' %>" id="nl-prop"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>My Proposals</a></li>
-      <li><a href="/portfolio" class="<%= activeNav === 'portfolio' ? 'active' : '' %>" id="nl-port"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Portfolio</a></li>
-      <li><a href="/supervisors" class="<%= activeNav === 'supervisors' ? 'active' : '' %>" id="nl-sup"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Supervisors</a></li>
-      <li><a href="/supervision" class="<%= activeNav === 'supervision' ? 'active' : '' %>" id="nl-supv"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>Requests</a></li>
-      <li><a href="/meetings" class="<%= activeNav === 'meetings' ? 'active' : '' %>" id="nl-meet"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Meetings</a></li>
-      <li><a href="/teams" class="<%= activeNav === 'teams' ? 'active' : '' %>" id="nl-teams"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M7 20v-1a5 5 0 0 1 10 0v1"/><path d="M2 20v-1a3 3 0 0 1 3-3"/><path d="M22 20v-1a3 3 0 0 0-3-3"/></svg>Teams</a></li>
+    <button class="nav-icon nav-burger" id="nav-burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+    <ul class="nav-links nav-groups" id="nav-links">
+      <% navGroups.forEach((group) => { const groupActive = group.items.some((item) => item.nav === currentNav); %>
+      <li class="nav-group" data-group="<%= group.key %>">
+        <button type="button" class="nav-group-btn<%= groupActive ? ' active' : '' %>" id="ng-<%= group.key %>" aria-haspopup="true" aria-expanded="false" aria-controls="nm-<%= group.key %>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><%- group.icon %></svg><%= group.label %><svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="nav-menu" id="nm-<%= group.key %>" role="menu" aria-labelledby="ng-<%= group.key %>">
+          <% group.items.forEach((item) => { %>
+          <a role="menuitem" href="<%= item.href %>" id="<%= item.id %>" class="<%= item.nav === currentNav ? 'active' : '' %>"<% if (item.role) { %> data-role="<%= item.role %>" hidden<% } %>><span class="nm-lbl"><%= item.label %></span><span class="nm-desc"><%= item.desc %></span></a>
+          <% }) %>
+        </div>
+      </li>
+      <% }) %>
     </ul>
     <div class="nav-r">
       <span class="nav-user" id="nav-user"></span>
       <button class="ghost-btn" id="auth-btn" type="button">Sign in</button>
-      <button class="nav-icon" title="Requests and meetings" id="notif-btn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-dot" id="notif-dot" hidden></span></button>
+      <div class="notif-wrap">
+        <button class="nav-icon" title="Notifications" id="notif-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="notif-panel"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-dot" id="notif-dot" hidden></span></button>
+        <div class="notif-panel" id="notif-panel" hidden>
+          <div class="np-hdr"><span class="np-title">Notifications</span><button type="button" class="np-link" id="np-readall">Mark all as read</button></div>
+          <div class="np-list" id="np-list"><p class="np-empty">Loading…</p></div>
+          <a class="np-foot" href="/notifications">See all notifications</a>
+        </div>
+      </div>
       <button class="av av-btn" id="av" title="Student Account">SB</button>
     </div>
   </div>

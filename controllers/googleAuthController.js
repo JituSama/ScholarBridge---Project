@@ -7,10 +7,11 @@ const { signToken, ensureDefaultCollection, registrationFields } = require("./au
 const STATE_AUDIENCE = "scholarbridge-google";
 const INTENTS = ["login", "register", "connect"];
 // Pages Google sign-in may return to (same list idea as SB_NEXT_PAGES in public/js/sb-api.js).
-const NEXT_PAGES = ["/search", "/library", "/supervisors", "/supervision", "/supervisor-profile", "/proposals", "/portfolio", "/people", "/teams", "/meetings", "/trends"];
+const NEXT_PAGES = ["/search", "/library", "/supervisors", "/supervision", "/supervisor-profile", "/proposals", "/portfolio", "/people", "/teams", "/meetings", "/trends", "/notifications", "/dashboard"];
 
+// "" lets the browser pick the landing page (the dashboard for supervisors, paper search for students).
 function safeNext(value) {
-  return NEXT_PAGES.includes(value) ? value : "/search";
+  return NEXT_PAGES.includes(value) ? value : "";
 }
 
 function signState(payload) {

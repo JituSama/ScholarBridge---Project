@@ -1,5 +1,6 @@
 const ResearchProposal = require("../models/ResearchProposal");
 const SupervisionRequest = require("../models/SupervisionRequest");
+const { notify } = require("../services/notificationService");
 const {
   STATUS_LABELS,
   canEdit,
@@ -202,6 +203,13 @@ async function submitProposal(req, res, next) {
     proposal.submittedAt = new Date();
     proposal.history.push({ status: "submitted", by: req.user._id });
     await proposal.save();
+    await notify({
+      recipient: supervisor,
+      actor: req.user._id,
+      type: "proposal_submitted",
+      refId: proposal._id,
+      data: { actorName: req.user.name, title: proposal.title }
+    });
     await proposal.populate(POPULATE);
     res.json(serializeProposal(proposal, req.user));
   } catch (error) {
@@ -230,6 +238,13 @@ async function reviewProposal(req, res, next) {
     proposal.reviewedAt = new Date();
     proposal.history.push({ status: to, by: req.user._id, note: feedback });
     await proposal.save();
+    await notify({
+      recipient: proposal.student,
+      actor: req.user._id,
+      type: "proposal_reviewed",
+      refId: proposal._id,
+      data: { actorName: req.user.name, title: proposal.title, status: to, note: feedback }
+    });
     await proposal.populate(POPULATE);
     res.json(serializeProposal(proposal, req.user));
   } catch (error) {

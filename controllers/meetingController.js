@@ -8,6 +8,7 @@ const GoogleAccount = require("../models/GoogleAccount");
 const SupervisorProfile = require("../models/SupervisorProfile");
 const SupervisionRequest = require("../models/SupervisionRequest");
 const google = require("../services/googleService");
+const { notify } = require("../services/notificationService");
 const { ensureProfile } = require("./supervisorController");
 const {
   TIME_ZONE,
@@ -175,6 +176,18 @@ async function syncCalendar(meeting) {
   }
 }
 
+// Notification center: tells the other person in the meeting what just happened.
+async function notifyOther(meeting, user, type, extra = {}) {
+  const other = actorOf(meeting, user._id) === "student" ? meeting.supervisor : meeting.student;
+  await notify({
+    recipient: other,
+    actor: user._id,
+    type,
+    refId: meeting._id,
+    data: { actorName: user.name, topic: meeting.topic, startAt: meeting.startAt, ...extra }
+  });
+}
+
 async function saveAndReply(res, meeting, viewerId, status = 200) {
   await meeting.save();
   await meeting.populate(POPULATE);
@@ -317,6 +330,7 @@ async function createMeeting(req, res, next) {
       history: [{ by: "student", action: "requested", startAt }]
     });
     await saveAndReply(res, meeting, String(req.user._id), 201);
+    await notifyOther(meeting, req.user, "meeting_requested");
   } catch (error) {
     if (error.code === 11000) {
       return sendError(res, 409, "Someone just booked that slot. Pick another time.");
@@ -414,6 +428,7 @@ async function updateStatus(req, res, next) {
     meeting.history.push({ by: actor, action: to, note });
     await syncCalendar(meeting);
     await saveAndReply(res, meeting, String(req.user._id));
+    await notifyOther(meeting, req.user, `meeting_${to}`, { note });
   } catch (error) {
     next(error);
   }
@@ -456,6 +471,7 @@ async function proposeTime(req, res, next) {
     meeting.proposal = { startAt, endAt, by: actor, note, at: new Date() };
     meeting.history.push({ by: actor, action: "proposed_time", note, startAt });
     await saveAndReply(res, meeting, String(req.user._id));
+    await notifyOther(meeting, req.user, "meeting_time_proposed", { note, startAt });
   } catch (error) {
     next(error);
   }
@@ -473,7 +489,8 @@ async function respondToProposal(req, res, next) {
     if (!accept) {
       meeting.history.push({ by: actor, action: "rejected_time", startAt: meeting.proposal.startAt });
       meeting.proposal = null;
-      return saveAndReply(res, meeting, String(req.user._id));
+      await saveAndReply(res, meeting, String(req.user._id));
+      return notifyOther(meeting, req.user, "meeting_time_rejected");
     }
     const { startAt, endAt } = meeting.proposal;
     if (await hasClash({ supervisor: meeting.supervisor, student: meeting.student, startAt, endAt, excludeId: meeting._id })) {
@@ -489,8 +506,11 @@ async function respondToProposal(req, res, next) {
     meeting.status = "confirmed";
     meeting.proposal = null;
     meeting.history.push({ by: actor, action: "accepted_time", startAt });
+    // A new time gets its own 24-hour reminder.
+    meeting.reminderSentAt = null;
     await syncCalendar(meeting);
     await saveAndReply(res, meeting, String(req.user._id));
+    await notifyOther(meeting, req.user, "meeting_time_accepted");
   } catch (error) {
     if (error.code === 11000) {
       return sendError(res, 409, "That time was just taken. Ask for another time.");
