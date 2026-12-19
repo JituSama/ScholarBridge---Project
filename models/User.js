@@ -26,10 +26,17 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["user", "supervisor", "admin"],
       default: "user"
+    },
+    // Feature 11: Google account id ("sub") when the user signs in with Google.
+    googleId: {
+      type: String,
+      default: undefined
     }
   },
   { timestamps: true }
 );
+
+userSchema.index({ googleId: 1 }, { unique: true, sparse: true });
 
 userSchema.set("toJSON", {
   transform(_doc, ret) {

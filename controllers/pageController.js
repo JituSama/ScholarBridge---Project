@@ -56,6 +56,16 @@ function showTeam(req, res) {
   res.render("team", { title: "Research Team", activeNav: "teams", teamId: req.params.id });
 }
 
+// Feature 11: meeting scheduler
+function showMeetings(req, res) {
+  res.render("meetings", { title: "Meetings", activeNav: "meetings" });
+}
+
+// Feature 12: research trend analysis
+function showTrends(req, res) {
+  res.render("trends", { title: "Research Trends", activeNav: "trends" });
+}
+
 module.exports = {
   showPaperSearch,
   showLibrary,
@@ -70,5 +80,7 @@ module.exports = {
   showPortfolio,
   showPeople,
   showTeams,
-  showTeam
+  showTeam,
+  showMeetings,
+  showTrends
 };

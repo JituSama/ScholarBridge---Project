@@ -52,4 +52,19 @@ router.get("/teams", supervisionPages.showTeams);
 router.get("/teams/:id", supervisionPages.showTeam);
 router.use("/api/teams", teamRoutes);
 
+// Feature 11: meeting scheduler with Google sign-in, Google Calendar and Google Meet
+const meetingRoutes = require("./meetingRoutes");
+const googleRoutes = require("./googleRoutes");
+
+router.get("/meetings", supervisionPages.showMeetings);
+router.use("/auth/google", googleRoutes.pages);
+router.use("/api/google", googleRoutes.api);
+router.use("/api/meetings", meetingRoutes);
+
+// Feature 12: research trend analysis (OpenAlex yearly counts)
+const trendRoutes = require("./trendRoutes");
+
+router.get("/trends", supervisionPages.showTrends);
+router.use("/api/trends", trendRoutes);
+
 module.exports = router;

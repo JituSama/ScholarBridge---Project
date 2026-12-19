@@ -325,5 +325,10 @@ document.getElementById("vb-grid").addEventListener("click", function () {
   document.getElementById("papers").classList.add("grid");
 });
  
+// Feature 12: the Trends page links here with ?q=<topic> to list papers on that topic.
+const linkedTopic = new URLSearchParams(window.location.search).get("q");
+if (linkedTopic) {
+  $("srch-inp").value = linkedTopic.slice(0, 200);
+}
+
 search(1);
- 

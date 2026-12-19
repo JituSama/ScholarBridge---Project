@@ -52,8 +52,35 @@ function preserveNextLinks() {
   });
 }
 
+// Feature 11: "Continue with Google" keeps the chosen role and the page to return to.
+function googleHref() {
+  const btn = document.getElementById("google-btn");
+  if (!btn) return;
+  const params = new URLSearchParams({ intent: btn.dataset.intent });
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (next) params.set("next", next);
+  const role = document.querySelector('input[name="role"]:checked');
+  if (role) params.set("role", role.value);
+  btn.href = `/auth/google?${params}`;
+}
+
+function showGoogleMessages() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("google_error")) {
+    showError(params.get("google_error"));
+  }
+  const note = document.getElementById("google-note");
+  if (note && params.get("google") === "noaccount") {
+    note.textContent = `There is no ScholarBridge account for ${params.get("email") || "that Google account"} yet. Choose Student or Supervisor, then click "Sign up with Google".`;
+    note.hidden = false;
+  }
+}
+
 bindPasswordToggle();
 preserveNextLinks();
+googleHref();
+showGoogleMessages();
+document.querySelectorAll('input[name="role"]').forEach((input) => input.addEventListener("change", googleHref));
 
 const continueLink = document.getElementById("continue-link");
 if (continueLink) {

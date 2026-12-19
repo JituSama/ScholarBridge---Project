@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+
+<main class="pg" id="main">
+  <header class="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <a href="/supervision">Requests</a>
+      <span>&rsaquo;</span>
+      <span class="cur">Meetings</span>
+    </nav>
+    <h1 class="pg-title">Meetings</h1>
+    <p class="pg-sub" id="mt-lead">Book a meeting with your supervisor. Confirmed meetings get a Google Meet link and appear in both Google Calendars with reminders.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Meeting views">
+      <div class="sb-hdr"><span class="sb-title">Meetings</span></div>
+      <div class="col-list" id="view-list">
+        <button class="col-item on" type="button" data-view="upcoming"><span>Upcoming</span><span class="cnt" data-count="upcoming">0</span></button>
+        <button class="col-item" type="button" data-view="waiting"><span>Waiting for you</span><span class="cnt" data-count="waiting">0</span></button>
+        <button class="col-item" type="button" data-view="past"><span>Past and closed</span><span class="cnt" data-count="past">0</span></button>
+        <button class="col-item" type="button" data-view="availability" id="avail-view" hidden><span>My weekly hours</span></button>
+      </div>
+
+      <div class="f-div"></div>
+      <div class="g-box" id="g-box">
+        <div class="sb-title" style="margin-bottom:6px">Google Calendar</div>
+        <p class="g-status" id="g-status">Checking...</p>
+        <div class="g-acts">
+          <button class="srch-btn g-connect" type="button" id="g-connect" hidden>Connect Google</button>
+          <button class="ghost-btn" type="button" id="g-disconnect" hidden>Disconnect</button>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:10px">All times are Bangladesh time (Asia/Dhaka).</p>
+    </aside>
+
+    <section aria-label="Meetings">
+      <div class="sb-banner" id="mt-banner" role="status" hidden></div>
+
+      <div class="form-card next-card" id="next-card" hidden></div>
+
+      <div class="form-card" id="book-card" hidden>
+        <div class="pf-sec-hdr">
+          <h2 id="book-title">Book a meeting</h2>
+          <div class="week-nav">
+            <button class="ghost-btn" type="button" id="week-prev" aria-label="Previous week">&lsaquo; Prev</button>
+            <span class="week-lbl" id="week-lbl"></span>
+            <button class="ghost-btn" type="button" id="week-next" aria-label="Next week">Next &rsaquo;</button>
+          </div>
+        </div>
+        <p class="hint" id="book-hint">Pick a free time. Your supervisor confirms or suggests another time.</p>
+        <div class="slot-days" id="slot-days"></div>
+      </div>
+
+      <div class="form-card" id="avail-card" hidden>
+        <h2>My weekly meeting hours</h2>
+        <p class="hint">Students with an accepted supervision request can book these times. Meetings must be booked at least 1 hour and at most 60 days ahead.</p>
+        <div class="form-grid">
+          <div class="fld">
+            <label for="av-length">Meeting length</label>
+            <select id="av-length"></select>
+          </div>
+          <div class="fld">
+            <label for="av-office">Office for in-person meetings</label>
+            <input id="av-office" maxlength="120" placeholder="e.g. Room 7A-12, UB2" />
+          </div>
+        </div>
+        <div class="pf-label">Weekly time windows</div>
+        <div id="av-windows" class="av-windows"></div>
+        <div class="pf-acts">
+          <button class="ghost-btn" type="button" id="av-add">+ Add a time window</button>
+          <button class="srch-btn" type="button" id="av-save" style="height:33px;padding:0 14px;box-shadow:none">Save hours</button>
+        </div>
+        <div class="err-txt" id="av-error" role="alert"></div>
+      </div>
+
+      <div id="list-wrap">
+        <div class="lib-toolbar">
+          <div class="res-meta">
+            <div class="res-count" id="mt-count"><strong>0</strong> meetings</div>
+            <div class="res-qry" id="mt-sub">Sign in to see your meetings.</div>
+          </div>
+        </div>
+        <div class="papers" id="mt-list"></div>
+        <div class="no-res" id="mt-none" role="status">
+          <div class="nr-ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <h3 class="nr-title">No meetings here</h3>
+          <p class="nr-desc" id="mt-none-desc">Meetings you book or are asked to attend show up here.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-l">ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project</div>
+</footer>
+
+<div class="overlay" id="book-overlay" role="dialog" aria-labelledby="book-modal-title">
+  <div class="modal">
+    <h2 id="book-modal-title">Request a meeting</h2>
+    <p id="book-when"></p>
+    <div class="fld"><label for="bk-topic">Topic</label><input id="bk-topic" maxlength="150" placeholder="e.g. Discuss my literature review" /></div>
+    <div class="fld"><label for="bk-note">Note for your supervisor (optional)</label><textarea id="bk-note" rows="3" maxlength="1000"></textarea></div>
+    <fieldset class="fld role-pick">
+      <legend>Where</legend>
+      <label class="role-opt"><input type="radio" name="bk-mode" value="online" checked /> <span>Online (Google Meet)</span></label>
+      <label class="role-opt"><input type="radio" name="bk-mode" value="in_person" /> <span>In person</span></label>
+    </fieldset>
+    <p class="hint" id="bk-place"></p>
+    <div class="err-txt" id="bk-error" role="alert"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="bk-cancel">Back</button>
+      <button class="srch-btn" type="button" id="bk-ok" style="height:37px;padding:0 14px;box-shadow:none">Send request</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="note-overlay" role="dialog" aria-labelledby="note-title">
+  <div class="modal">
+    <h2 id="note-title">Add a note</h2>
+    <p id="note-sub"></p>
+    <div class="fld"><label for="note-text" id="note-lbl">Note (optional)</label><textarea id="note-text" rows="3" maxlength="500"></textarea></div>
+    <div class="err-txt" id="note-error" role="alert"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="note-cancel">Back</button>
+      <button class="srch-btn" type="button" id="note-ok" style="height:37px;padding:0 14px;box-shadow:none">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="rs-overlay" role="dialog" aria-labelledby="rs-title">
+  <div class="modal">
+    <h2 id="rs-title">Propose a new time</h2>
+    <p id="rs-sub"></p>
+    <div class="fld"><label for="rs-date">Date</label><input id="rs-date" type="date" /></div>
+    <div class="fld" id="rs-slot-fld"><label for="rs-slot">Free time</label><select id="rs-slot"></select></div>
+    <div class="fld" id="rs-time-fld" hidden><label for="rs-time">Start time</label><input id="rs-time" type="time" step="300" /></div>
+    <div class="fld"><label for="rs-note">Note (optional)</label><textarea id="rs-note" rows="2" maxlength="500"></textarea></div>
+    <div class="err-txt" id="rs-error" role="alert"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" type="button" id="rs-cancel">Back</button>
+      <button class="srch-btn" type="button" id="rs-ok" style="height:37px;padding:0 14px;box-shadow:none">Send new time</button>
+    </div>
+  </div>
+</div>
+
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/meetings.js"></script>
+</body>
+</html>

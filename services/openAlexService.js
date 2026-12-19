@@ -263,7 +263,44 @@ async function getWork(openAlexId) {
   return mapWork(await response.json());
 }
  
+// Feature 12: number of works per publication year for a topic, in one OpenAlex request.
+// Uses the same "search" matching as the paper search page, so the numbers agree with it.
+function buildTrendUrl(topic, fromYear, toYear) {
+  const params = new URLSearchParams();
+  params.set("search", String(topic).trim());
+  params.set("filter", `publication_year:${fromYear}-${toYear}`);
+  params.set("group_by", "publication_year");
+  if (process.env.OPENALEX_MAILTO) {
+    params.set("mailto", process.env.OPENALEX_MAILTO);
+  }
+  return `${OPENALEX_BASE}?${params.toString()}`;
+}
+
+// Returns { [year]: count } for every year from fromYear to toYear (missing years are 0).
+async function yearlyCounts(topic, fromYear, toYear) {
+  const response = await fetchOpenAlex(buildTrendUrl(topic, fromYear, toYear));
+  if (!response.ok) {
+    const error = new Error(response.status >= 500 ? "OpenAlex is unavailable right now." : "OpenAlex could not count papers for that topic.");
+    error.statusCode = response.status >= 500 ? 502 : 400;
+    throw error;
+  }
+  const data = await response.json();
+  const counts = {};
+  for (let year = fromYear; year <= toYear; year += 1) {
+    counts[year] = 0;
+  }
+  for (const group of data.group_by || []) {
+    const year = Number(group.key);
+    if (year >= fromYear && year <= toYear) {
+      counts[year] = Number(group.count) || 0;
+    }
+  }
+  return counts;
+}
+
 module.exports = {
+  buildTrendUrl,
+  yearlyCounts,
   reconstructAbstract,
   stripOpenAlexId,
   mapWork,

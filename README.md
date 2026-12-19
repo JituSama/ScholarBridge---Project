@@ -141,3 +141,57 @@ Code: `models/Portfolio.js`, `services/portfolioRules.js` (validation, unit test
 | GET | `/api/portfolios?q=&role=student\|supervisor` and `/api/portfolios/:userId` | signed in |
 
 `tests/portfolio.test.js` covers the validation rules; `tests/portfolio-flow.test.js` runs the whole flow over HTTP when `TEST_MONGODB_URI` is set (it uses its own `_portfolio` database).
+
+## Feature 11: Meeting scheduler (Google Calendar + Google Meet)
+
+Students book meetings with their accepted supervisor; confirmed meetings become Google Calendar events with a Google Meet link. This is the project's second external API (the first is OpenAlex).
+
+- `/meetings` (navbar **Meetings**). Supervisors set **My weekly hours** (days, time windows, 15–60 minute meetings, office room). Students see their supervisor's free slots week by week and book one with a topic, an optional note, and **Online (Google Meet)** or **In person**.
+- Supervisors **confirm** or **decline** (with a note). Either side can **propose a new time** (students pick a free slot, supervisors any time); the other side accepts it (the meeting is then confirmed) or keeps the current time. Either side can **cancel** before the start.
+- Only a student and their **accepted** supervisor can meet. No double booking (unique index plus an overlap check), 1 hour to 60 days ahead, at most 5 pending requests per student. Times are Asia/Dhaka.
+- **Continue with Google** on `/login` and `/register` (email and password still work). A new Google user chooses Student or Supervisor first. Accounts made with a password can link Google with **Connect Google** on `/meetings`.
+- When a meeting is confirmed, the event is created on the **supervisor's** Google Calendar with the student invited (`sendUpdates=all`), so both get the invite and reminders (email 1 day before, pop-up 30 minutes before). A new time moves the event; cancelling deletes it. Online meetings need the supervisor's Google connected; if Google fails the meeting still saves and shows a **Retry** button.
+- Google refresh tokens are stored encrypted (AES-256-GCM, key from `JWT_SECRET` or `GOOGLE_TOKEN_KEY`) in `GoogleAccount` and never sent to the browser.
+- The bell counts supervision requests plus meetings waiting for your answer.
+
+Google setup (once, free): in Google Cloud Console create a project, enable **Google Calendar API**, set up the OAuth consent screen (External, Testing, add your test Gmail accounts), and create a **Web application** OAuth client with the redirect URI `http://localhost:<PORT>/auth/google/callback`. Then add to `.env`:
+
+```env
+GOOGLE_CLIENT_ID=<CLIENT_ID>.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=<CLIENT_SECRET>
+GOOGLE_REDIRECT_URI=http://localhost:<PORT>/auth/google/callback
+```
+
+In Testing mode Google ends calendar access after 7 days; users then click **Reconnect Google** on `/meetings`.
+
+Code: `models/Meeting.js`, `models/GoogleAccount.js`, `services/availabilityService.js`, `services/meetingRules.js`, `services/googleService.js` (OAuth + Calendar REST calls with `fetch`, no extra package), `controllers/meetingController.js`, `controllers/googleAuthController.js`, `routes/meetingRoutes.js`, `routes/googleRoutes.js`, `views/meetings.ejs`, `views/google-done.ejs`, `public/js/meetings.js`.
+
+| Method | Path | Who |
+| --- | --- | --- |
+| GET | `/auth/google?intent=login\|register&role=user\|supervisor`, `/auth/google/callback` | browser |
+| GET, PUT | `/api/meetings/availability` `{ slotMinutes, availability, officeLocation }` | supervisor |
+| GET | `/api/meetings/slots?from=YYYY-MM-DD&days=7` | student |
+| POST | `/api/meetings` `{ startAt, topic, note, mode }` | student |
+| GET | `/api/meetings`, `/api/meetings/summary` | signed in |
+| PATCH | `/api/meetings/:id/status` `{ status: confirmed\|declined\|cancelled, note }` | participant |
+| POST | `/api/meetings/:id/reschedule` `{ startAt, note }`, `/api/meetings/:id/reschedule/respond` `{ accept }`, `/api/meetings/:id/sync` | participant |
+| GET, POST, DELETE | `/api/google/status`, `/api/google/connect-url`, `/api/google/connection` | signed in |
+
+`tests/meetings.test.js` covers slots, rules and the Google helpers; `tests/meetings-flow.test.js` runs Google sign-in and the whole booking flow against a fake Google when `TEST_MONGODB_URI` is set (database `_meetings`).
+
+## Feature 12: Research trend analysis
+
+- `/trends` (navbar **Trends**, sign-in required). Type a topic, pick the last **5, 10 or 20 years**, and see a line chart of papers per year from OpenAlex, with a year-by-year table and **% change** from the year before.
+- Summary per topic: total papers, peak year, average yearly growth, latest change, and a plain label (Growing fast, Growing, Steady, Declining).
+- **Compare** up to 3 topics on the same chart. The current year is shown dashed as "so far" and left out of the growth numbers.
+- **Save topic** keeps it under **My saved topics** (up to 30, private). Click to reopen, **+** to add it to the comparison, **×** to remove. **Search papers on this topic** opens the paper search with the topic filled in.
+- One OpenAlex request per topic (`group_by=publication_year`), cached for an hour to save the daily OpenAlex budget.
+
+Code: `models/SavedTopic.js`, `services/trendRules.js`, `yearlyCounts` in `services/openAlexService.js`, `controllers/trendController.js`, `routes/trendRoutes.js`, `views/trends.ejs`, `public/js/trends.js`.
+
+| Method | Path | Who |
+| --- | --- | --- |
+| GET | `/api/trends?topic=...&topic=...&years=5\|10\|20` | signed in |
+| GET, POST, DELETE | `/api/trends/saved`, `/api/trends/saved/:id` | signed in |
+
+`tests/trends.test.js` covers the maths and the OpenAlex request; `tests/trends-flow.test.js` runs the API and saved topics when `TEST_MONGODB_URI` is set (database `_trends`).

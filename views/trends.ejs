@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<%- include("partials/sb-nav") %>
+
+<main class="pg" id="main">
+  <header class="pg-hdr">
+    <nav class="bc" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>&rsaquo;</span>
+      <span class="cur">Research Trends</span>
+    </nav>
+    <h1 class="pg-title">Research Trends</h1>
+    <p class="pg-sub">See how many papers are published on a topic each year, how fast it is growing, and compare up to 3 topics. Counts come from OpenAlex.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Saved topics">
+      <div class="sb-hdr"><span class="sb-title">My saved topics</span><span class="cnt" id="saved-count">0</span></div>
+      <div class="col-list" id="saved-list"></div>
+      <p class="pf-empty" id="saved-empty">Save a topic to check its trend again later.</p>
+    </aside>
+
+    <section aria-label="Trend analysis">
+      <form class="form-card tr-form" id="tr-form" novalidate>
+        <div id="tr-topics" class="tr-topics"></div>
+        <div class="tr-controls">
+          <button class="ghost-btn" type="button" id="tr-add">+ Compare another topic</button>
+          <div class="tr-range" role="group" aria-label="Time range">
+            <span class="tr-range-lbl">Last</span>
+            <button type="button" class="chip" data-years="5">5 years</button>
+            <button type="button" class="chip on" data-years="10">10 years</button>
+            <button type="button" class="chip" data-years="20">20 years</button>
+          </div>
+          <button class="srch-btn tr-go" type="submit" id="tr-go">Show trend</button>
+        </div>
+        <div class="err-txt" id="tr-error" role="alert"></div>
+        <div class="srch-hints tr-hints"><span class="hint-lbl">Try:</span>
+          <button class="chip" type="button" data-try="large language models">large language models</button>
+          <button class="chip" type="button" data-try="federated learning|differential privacy">federated learning vs differential privacy</button>
+          <button class="chip" type="button" data-try="Bangla natural language processing">Bangla NLP</button>
+        </div>
+      </form>
+
+      <div id="tr-loading" class="form-card tr-loading" hidden><span class="spin"></span> Asking OpenAlex for yearly counts...</div>
+
+      <div id="tr-result" hidden>
+        <div class="tr-cards" id="tr-cards"></div>
+        <div class="form-card">
+          <div class="pf-sec-hdr"><h2 id="chart-title">Papers per year</h2><div class="tr-legend" id="tr-legend"></div></div>
+          <div class="tr-chart" id="tr-chart"></div>
+          <p class="hint tr-note" id="tr-note"></p>
+        </div>
+        <div class="form-card">
+          <h2>Year by year</h2>
+          <div class="tr-table-wrap"><table class="admin-table tr-table" id="tr-table"></table></div>
+        </div>
+      </div>
+
+      <div class="no-res" id="tr-empty" style="display:block">
+        <div class="nr-ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <h3 class="nr-title">Pick a topic</h3>
+        <p class="nr-desc">Type a research topic above to see its publication trend.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-l">ScholarBridge &copy; 2026 &nbsp;&middot;&nbsp; BRACU CSE471 Project</div>
+</footer>
+
+<%- include("partials/sb-modals") %>
+<script src="/js/sb-api.js"></script>
+<script src="/js/trends.js"></script>
+</body>
+</html>

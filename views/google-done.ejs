@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | ScholarBridge</title>
+  <link rel="stylesheet" href="/css/scholarbridge.css" />
+</head>
+<body>
+<main class="auth-shell">
+  <section class="auth-card" aria-live="polite">
+    <h1>Signing you in...</h1>
+    <p class="auth-lead" id="done-msg">Finishing Google sign-in.</p>
+  </section>
+</main>
+<script src="/js/sb-api.js"></script>
+<script>
+  // Google sign-in hands the ScholarBridge token over in the URL fragment (never sent to the server).
+  (async () => {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    history.replaceState(null, "", "/auth/google/done");
+    const token = params.get("token");
+    const next = SB_NEXT_PAGES.includes(params.get("next")) ? params.get("next") : "/search";
+    if (!token) {
+      window.location.replace("/login?google_error=" + encodeURIComponent("Google sign-in did not finish. Please try again."));
+      return;
+    }
+    localStorage.setItem(SB.tokenKey, token);
+    const user = await SB.refreshUser();
+    if (!user) {
+      window.location.replace("/login?google_error=" + encodeURIComponent("Google sign-in did not finish. Please try again."));
+      return;
+    }
+    window.location.replace(next);
+  })();
+</script>
+</body>
+</html>

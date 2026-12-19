@@ -14,6 +14,10 @@ function requireSignIn() {
 }
 
 function actionsFor(r) {
+  // Feature 11: a student with an accepted supervisor can book meetings.
+  if (r.status === "accepted" && r.viewerIs === "student") {
+    return `<a class="plnk" href="/meetings">Book a meeting</a>`;
+  }
   if (r.status !== "pending") {
     return "";
   }

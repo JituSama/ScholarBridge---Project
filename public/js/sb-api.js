@@ -215,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Pages the sign-in screen may send people back to.
-const SB_NEXT_PAGES = ["/library", "/search", "/supervisors", "/supervision", "/supervisor-profile", "/admin", "/proposals", "/portfolio", "/people", "/teams"];
+const SB_NEXT_PAGES = ["/library", "/search", "/supervisors", "/supervision", "/supervisor-profile", "/admin", "/proposals", "/portfolio", "/people", "/teams", "/meetings", "/trends"];
 
 // Feature 7 helpers: date formatting, fresh account role, and the navbar bell.
 Object.assign(SB, {
@@ -241,6 +241,9 @@ Object.assign(SB, {
     }
   },
 
+  // The bell counts supervision requests waiting for a decision plus meetings waiting for an answer (feature 11).
+  bellTarget: "/supervision",
+
   async refreshBell() {
     const dot = document.getElementById("notif-dot");
     if (!dot || !this.getToken()) {
@@ -248,13 +251,20 @@ Object.assign(SB, {
       return;
     }
     try {
-      const data = await this.api("/api/supervision-requests/summary");
-      const count = data.incomingPending;
+      const [requests, meetings] = await Promise.all([
+        this.api("/api/supervision-requests/summary").catch(() => ({ incomingPending: 0 })),
+        this.api("/api/meetings/summary").catch(() => ({ waitingForMe: 0 }))
+      ]);
+      const reqCount = requests.incomingPending || 0;
+      const meetCount = meetings.waitingForMe || 0;
+      const count = reqCount + meetCount;
+      this.bellTarget = meetCount && !reqCount ? "/meetings" : "/supervision";
       dot.hidden = !count;
       dot.textContent = count > 9 ? "9+" : String(count || "");
-      document.getElementById("notif-btn").title = count
-        ? `${count} supervision request${count === 1 ? "" : "s"} waiting`
-        : "Supervision requests";
+      const parts = [];
+      if (reqCount) parts.push(`${reqCount} supervision request${reqCount === 1 ? "" : "s"}`);
+      if (meetCount) parts.push(`${meetCount} meeting${meetCount === 1 ? "" : "s"}`);
+      document.getElementById("notif-btn").title = count ? `${parts.join(" and ")} waiting for you` : "Requests and meetings";
     } catch (_error) {
       dot.hidden = true;
     }
@@ -263,7 +273,7 @@ Object.assign(SB, {
 
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("notif-btn")?.addEventListener("click", () => {
-    window.location.assign(SB.getToken() ? "/supervision" : "/login?next=%2Fsupervision");
+    window.location.assign(SB.getToken() ? SB.bellTarget : "/login?next=%2Fsupervision");
   });
   SB.refreshBell();
   if (SB.getUser()?.role === "admin" && !document.getElementById("nl-admin")) {
